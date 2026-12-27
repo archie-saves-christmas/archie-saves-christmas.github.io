@@ -27,12 +27,24 @@
 .archie-celebrate .tail { animation-duration: .3s; }
 
 .petting .hand { animation: stroke 1.5s ease-in-out infinite; }
-.petting .heart { transform-origin: center; animation: float 2.2s ease-out infinite; }
+.heart { transform-origin: center; animation: float 2.2s ease-out infinite; }
 
 .ref-body { transform-origin: 50% 100%; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
 .ref-arm { transform-origin: 8% 80%; animation: forbid 2.4s ease-in-out both; }
 .ref-head { transform-origin: 50% 90%; animation: refuse .5s .9s ease-in-out 3; }
 
+.bell { transform-box: fill-box; transform-origin: 50% 0; }
+.bell.ringing { animation: ding .2s ease-in-out 2; }
+.light { animation: twinkle 1.4s ease-in-out infinite; }
+.light:nth-child(2n) { animation-delay: .7s; }
+.dim .light { animation: none; opacity: .3; }
+.party.all .guest > g { transform-box: fill-box; animation: cheer .8s ease-in-out infinite; }
+.party.all .guest:nth-child(2n) > g { animation-delay: .3s; }
+.page { animation: twinkle 1.6s ease-in-out infinite; }
+
+@keyframes ding { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@keyframes twinkle { 50% { opacity: .55; } }
+@keyframes cheer { 50% { transform: translateY(-7px); } }
 @keyframes wag { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
 @keyframes ear { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-9deg); } 96% { transform: rotate(4deg); } }
 @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }

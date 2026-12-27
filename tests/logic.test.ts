@@ -6,6 +6,8 @@ import { ru } from '../src/i18n/ru'
 import { translate } from '../src/i18n/translate'
 import { formatUnlockDate, isAvailable, nextUnlock, unlockTime } from '../src/lib/dateLogic'
 import { emptySave, loadSave, parseSave, STORAGE_KEY, writeSave } from '../src/lib/storage'
+import { find, PONDS, slide, STEP, type Cell, type Direction } from '../src/lib/ice'
+import { readIcing } from '../src/lib/icing'
 import { readTestTime } from '../src/lib/testClock'
 
 const openAt = (iso: string) => CHAPTERS.filter((chapter) => isAvailable(chapter, Date.parse(iso)))
@@ -86,5 +88,38 @@ describe('languages', () => {
       expect(names(de[key])).toEqual(names(en[key]))
       expect(names(ru[key])).toEqual(names(en[key]))
     }
+  })
+})
+
+describe('frozen ponds', () => {
+  const directions = Object.keys(STEP) as Direction[]
+  it.each(PONDS.map((pond, i) => [i + 1, pond] as const))('pond %i can be solved from wherever Archie can get to', (_, pond) => {
+    const reached = new Map<string, Cell>()
+    const queue: Cell[] = [find(pond, 'A')]
+    while (queue.length) {
+      const cell = queue.pop()!
+      if (reached.has(cell.join())) continue
+      reached.set(cell.join(), cell)
+      for (const direction of directions) {
+        const { end, found } = slide(pond, cell, direction)
+        if (!found) queue.push(end)
+      }
+    }
+    // Work backwards from the places next to the page until nothing is added any more.
+    const solvable = new Set<string>()
+    for (let size = -1; size !== solvable.size; ) {
+      size = solvable.size
+      for (const [key, cell] of reached) {
+        if (directions.some((direction) => { const { end, found } = slide(pond, cell, direction); return found || solvable.has(end.join()) })) solvable.add(key)
+      }
+    }
+    expect(solvable.size).toBe(reached.size)
+  })
+})
+
+describe('gingerbread', () => {
+  it('reads the icing back and ignores nonsense', () => {
+    expect(readIcing(['0:3', '2:5', 'x', '1:99'])).toEqual([3, undefined, 5])
+    expect(readIcing(undefined)).toEqual([])
   })
 })

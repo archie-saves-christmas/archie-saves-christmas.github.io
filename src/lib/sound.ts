@@ -11,19 +11,18 @@ const NOTES: Record<Sound, [number, number, number][]> = {
 
 let context: AudioContext | null = null
 
-/** Small synthesised sounds, so there are no audio files to load. Only ever called from a tap. */
-export function playSound(sound: Sound, enabled: boolean): void {
-  if (!enabled || typeof AudioContext === 'undefined') return
+/** Small synthesised sounds, so there are no audio files to load. Only ever called after a tap. */
+function ring(notes: [number, number, number][], type: OscillatorType, volume: number): void {
+  if (typeof AudioContext === 'undefined') return
   try {
     context ??= new AudioContext()
     void context.resume()
     const start = context.currentTime + 0.01
-    for (const [frequency, delay, length] of NOTES[sound]) {
+    for (const [frequency, delay, length] of notes) {
       const oscillator = context.createOscillator()
       const gain = context.createGain()
-      oscillator.type = sound === 'whistle' ? 'square' : 'triangle'
+      oscillator.type = type
       oscillator.frequency.value = frequency
-      const volume = sound === 'whistle' ? 0.025 : 0.12
       gain.gain.setValueAtTime(0, start + delay)
       gain.gain.linearRampToValueAtTime(volume, start + delay + 0.015)
       gain.gain.exponentialRampToValueAtTime(0.0001, start + delay + length)
@@ -34,4 +33,13 @@ export function playSound(sound: Sound, enabled: boolean): void {
   } catch {
     // Sound is a bonus. Never let it break the game.
   }
+}
+
+export function playSound(sound: Sound, enabled: boolean): void {
+  if (enabled) ring(NOTES[sound], sound === 'whistle' ? 'square' : 'triangle', sound === 'whistle' ? 0.025 : 0.12)
+}
+
+/** One stroke of a bell. */
+export function playNote(frequency: number, enabled: boolean): void {
+  if (enabled) ring([[frequency, 0, 0.9], [frequency * 2.76, 0, 0.25]], 'sine', 0.12)
 }

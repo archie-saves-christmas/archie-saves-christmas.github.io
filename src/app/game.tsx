@@ -4,7 +4,7 @@ import type { TextKey } from '../i18n/en'
 import { LOCALES, type Language } from '../i18n/languages'
 import { translate } from '../i18n/translate'
 import { formatUnlockDate } from '../lib/dateLogic'
-import { playSound } from '../lib/sound'
+import { playNote, playSound } from '../lib/sound'
 import { loadSave, STORAGE_KEY, writeSave, type SaveData } from '../lib/storage'
 import { isTestRun } from '../lib/testClock'
 
@@ -25,21 +25,25 @@ function useGameState() {
   const t = useCallback((key: TextKey, values?: Record<string, string | number>) => translate(language, key, values), [language])
   const play = useCallback((sound: Parameters<typeof playSound>[0]) => playSound(sound, soundEnabled), [soundEnabled])
 
+  const note = useCallback((frequency: number) => playNote(frequency, soundEnabled), [soundEnabled])
+
   return useMemo(
     () => ({
       save,
       t,
       play,
+      note,
       date: (chapter: ChapterId) => formatUnlockDate(chapter, LOCALES[language]),
       setLanguage: (value: Language) => setSave((s) => ({ ...s, settings: { ...s.settings, language: value } })),
       setSound: (value: boolean) => setSave((s) => ({ ...s, settings: { ...s.settings, soundEnabled: value } })),
       revealLocked: (chapter: ChapterId) => setSave((s) => ({ ...s, revealedLockedChapters: include(s.revealedLockedChapters, chapter) })),
-      complete: (chapter: ChapterId) =>
-        setSave((s) => ({ ...s, completedChapters: include(s.completedChapters, chapter), chapterProgress: { ...s.chapterProgress, [chapter]: [] } })),
+      /** Marks a chapter as done. Its progress is cleared, so that it can be played again, except for what should be kept. */
+      complete: (chapter: ChapterId, keep: string[] = []) =>
+        setSave((s) => ({ ...s, completedChapters: include(s.completedChapters, chapter), chapterProgress: { ...s.chapterProgress, [chapter]: keep } })),
       addProgress: (chapter: ChapterId, item: string) =>
         setSave((s) => ({ ...s, chapterProgress: { ...s.chapterProgress, [chapter]: include(s.chapterProgress[chapter] ?? [], item) } })),
     }),
-    [save, t, play, language],
+    [save, t, play, note, language],
   )
 }
 

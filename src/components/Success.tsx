@@ -4,17 +4,17 @@ import { Petting } from '../art/Petting'
 import type { TextKey } from '../i18n/en'
 
 /** The reward after every chapter: her left hand strokes Archie, then a hint about the next day. */
-export function Success({ text, tease, onExit }: { text: TextKey; tease: TextKey; onExit: () => void }) {
+export function Success({ text, tease, button = 'finish', hat, onExit }: { text: TextKey; tease?: TextKey; button?: TextKey; hat?: boolean; onExit: () => void }) {
   const { t, play } = useGame()
   useEffect(() => play('success'), [play])
   return (
     <main className="chapter">
-      <div className="stage stage-warm"><Petting label={t('petLabel')} /></div>
+      <div className="stage stage-warm"><Petting label={t('petLabel')} hat={hat} /></div>
       <div className="panel">
         <h2>{t('goodBoy')}</h2>
         <p>{t(text)}</p>
-        <p className="tease"><strong>{t('tomorrow')}</strong> {t(tease)}</p>
-        <button className="button" onClick={onExit}>{t('finish')}</button>
+        {tease && <p className="tease"><strong>{t('tomorrow')}</strong> {t(tease)}</p>}
+        <button className="button" onClick={onExit}>{t(button)}</button>
       </div>
     </main>
   )

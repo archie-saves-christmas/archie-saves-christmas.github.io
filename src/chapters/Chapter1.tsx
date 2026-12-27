@@ -3,6 +3,7 @@ import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { ArchieFigure, type ArchiePose } from '../art/Archie'
 import { Fir } from '../art/Backdrop'
+import { Snowman } from '../art/Friends'
 import { PawShape } from '../art/shapes'
 import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
@@ -71,10 +72,7 @@ function Porch({ onDone }: { onDone: () => void }) {
             <path d="M-14-4H14" {...line} /><path d="M24-14H34V-24H24Z" fill="#e2574f" {...line} />
           </Spot>
           <Spot {...spot('snowman', 356, 300, 48)}>
-            <circle cy="26" r="31" fill="#fff" stroke="#9fbfd2" strokeWidth="3" /><circle cy="-18" r="22" fill="#fff" stroke="#9fbfd2" strokeWidth="3" />
-            <path d="M-20 0Q0 12 20 0L18 9Q0 20-18 9Z" fill="#c9342f" /><path d="M0-18L-24-12L0-10Z" fill="#f0923c" />
-            <circle cx="-8" cy="-24" r="3" /><circle cx="8" cy="-24" r="3" /><circle cy="22" r="3" /><circle cy="36" r="3" />
-            <path d="M-16-37H16M-11-38V-56H11V-38Z" fill="#3b3442" {...line} />
+            <Snowman />
           </Spot>
           <Spot {...spot('paper', 252, 324, 30)}>
             <path d="M-46-10H46L56 14H-56Z" fill="#8a5a3c" {...line} />

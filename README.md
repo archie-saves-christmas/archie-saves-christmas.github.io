@@ -23,9 +23,11 @@ A small Christmas adventure for one player: seven chapters, one for each day fro
 | `src/config/campaign.ts` | the campaign year |
 | `src/i18n/` | all texts. `en.ts` also holds Moomin: `[[morning\|moomin]]` |
 | `src/art/` | Archie, the watch hand, the mole referee and the backdrops, all drawn in SVG and animated in `art.css` |
-| `src/chapters/` | one file per chapter. A new one is added to `chapters/index.ts`; until then its card shows a "not ready yet" page |
+| `src/chapters/` | one file per chapter. `chapters/index.ts` lists them |
+| `src/lib/ice.ts` | the maps of the frozen pond in chapter 3. `npm test` checks that they can be solved |
 
 Moomin is English in which nice words become "moomin". Only mark words in a positive context.
+"Бодрая утка" in the Russian greeting is an inside joke too, not a typo.
 The petting hand must stay a left hand, so never mirror `LeftHand`.
 The mole only appears for locked chapters, never in the story.
 

@@ -2,6 +2,7 @@ import { useRef, useState, type PointerEvent } from 'react'
 import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { Fir } from '../art/Backdrop'
+import { Hedgehog, Owl, Squirrel } from '../art/Friends'
 import { STAR_PATH, STAR_PIECE } from '../art/shapes'
 import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
@@ -79,19 +80,13 @@ function DarkForest({ onDone }: { onDone: () => void }) {
           <path d="M330 320Q350 308 376 320Z" fill="#fff" />
 
           <Spot {...at(168, 118)} r={30} label={t('c2owl')} onPick={() => pickAnimal('c2owl')}>
-            <path d="M-20-20L-10-14H10L20-20V8Q20 26 0 26Q-20 26-20 8Z" fill="#9b7653" {...line} />
-            <circle cx="-8" cy="-3" r="8" fill="#fff8e8" {...line} /><circle cx="8" cy="-3" r="8" fill="#fff8e8" {...line} />
-            <path d="M-13-4H-3M3-4H13" {...line} /><path d="M-4 5H4L0 12Z" fill="#f0923c" />
+            <Owl />
           </Spot>
           <Spot {...at(132, 418)} r={34} label={t('c2hedgehog')} onPick={() => pickAnimal('c2hedgehog')}>
-            <path d="M-32 18L-36 4L-26 4L-28-10L-16-6L-12-20L-2-10L8-20L12-6L20 0V18Z" fill="#7d5c49" {...line} />
-            <path d="M12-6Q30-4 38 12Q30 20 12 18Z" fill="#e2bf97" {...line} /><circle cx="38" cy="11" r="4" /><circle cx="23" cy="4" r="2.5" />
-            <path d="M8-9L16-7V20L8 18Z" fill="#c9342f" {...line} strokeWidth={2} /><path d="M8 16L4 30H12L15 18Z" fill="#c9342f" {...line} strokeWidth={2} />
+            <Hedgehog />
           </Spot>
           <Spot {...at(352, 296)} r={32} label={t('c2squirrel')} onPick={() => pickAnimal('c2squirrel')}>
-            <path d="M8 22Q36 22 32-10Q28-32 12-24Q24-12 8 6Z" fill="#d9733a" {...line} />
-            <path d="M-14 24Q-20-2-4-4Q14 0 12 24Z" fill="#d9733a" {...line} /><path d="M-20-10L-18-28L-10-20Q4-22 4-8Q2 4-12 3Q-22 0-20-10Z" fill="#d9733a" {...line} />
-            <circle cx="-10" cy="-10" r="2.5" /><ellipse cx="-12" cy="10" rx="5" ry="6" fill="#8a5a3c" {...line} strokeWidth={2} />
+            <Squirrel />
           </Spot>
           {missing.map((p) => (
             <Spot key={p.id} {...at(p.x, p.y)} r={28} label={t('piece', { n: PIECES.indexOf(p) + 1 })} onPick={() => pickPiece(p.id)}>

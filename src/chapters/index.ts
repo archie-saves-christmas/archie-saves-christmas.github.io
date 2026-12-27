@@ -9,4 +9,9 @@ export interface ChapterProps {
 export const chapterModules: Partial<Record<ChapterId, ComponentType<ChapterProps>>> = {
   1: lazy(() => import('./Chapter1')),
   2: lazy(() => import('./Chapter2')),
+  3: lazy(() => import('./Chapter3')),
+  4: lazy(() => import('./Chapter4')),
+  5: lazy(() => import('./Chapter5')),
+  6: lazy(() => import('./Chapter6')),
+  7: lazy(() => import('./Chapter7')),
 }
