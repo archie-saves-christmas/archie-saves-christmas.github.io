@@ -1,0 +1,49 @@
+import { Archie } from '../art/Archie'
+import { CardPicture } from '../art/CardPicture'
+import { PawShape } from '../art/shapes'
+import { CHAPTERS, type ChapterId } from '../config/campaign'
+import type { TextKey } from '../i18n/en'
+import { isAvailable } from '../lib/dateLogic'
+import { useGame } from './game'
+
+export function Home({ now, onOpen }: { now: number; onOpen: (chapter: ChapterId) => void }) {
+  const { t, date, save } = useGame()
+  return (
+    <main className="home">
+      <header className="home-head">
+        <h1>{t('title')}</h1>
+        <Archie className="home-archie" />
+        <div className="speech">
+          <p className="speech-lead">{t('greeting')}</p>
+          <p>{t('homeIntro')}</p>
+        </div>
+      </header>
+      <ol className="cards">
+        {CHAPTERS.map((chapter) => {
+          const available = isAvailable(chapter, now)
+          const locked = !available && save.revealedLockedChapters.includes(chapter)
+          const done = available && save.completedChapters.includes(chapter)
+          return (
+            <li key={chapter} className={chapter === 7 ? 'wide' : undefined}>
+              <button className={`card${locked ? ' is-locked' : ''}${done ? ' is-done' : ''}`} data-chapter={chapter} onClick={() => onOpen(chapter)}>
+                <span className="card-picture"><CardPicture chapter={chapter} /></span>
+                <span className="card-day">{date(chapter)}</span>
+                <span className="card-title">{t(`c${chapter}` as TextKey)}</span>
+                {locked && <span className="badge"><Lock />{t('locked', { date: date(chapter) })}</span>}
+                {done && <span className="badge done"><Paw />{t('done')}</span>}
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </main>
+  )
+}
+
+function Lock() {
+  return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2.2" /><rect x="3.5" y="9" width="13" height="9" rx="2" fill="currentColor" /></svg>
+}
+
+function Paw() {
+  return <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><PawShape /></svg>
+}

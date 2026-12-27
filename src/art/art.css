@@ -1,0 +1,54 @@
+/* Only on animated groups: transform-box would also move groups placed with a transform attribute. */
+.tail, .ear, .eye, .head, .leg, .whole, .breath, .zzz text, .hand, .heart, .ref-body, .ref-arm, .ref-head { transform-box: fill-box; }
+
+.archie .tail { transform-origin: 40% 95%; animation: wag 1.6s ease-in-out infinite; }
+.archie .ear { transform-origin: 50% 100%; }
+.archie .ear-left { animation: ear 5s ease-in-out infinite; }
+.archie .ear-right { animation: ear 5s 1.7s ease-in-out infinite; }
+.archie .eye { transform-origin: center; animation: blink 4.6s infinite; }
+.archie .head { transform-origin: 50% 80%; }
+.archie .leg { transform-origin: 50% 0; }
+.archie .whole, .archie .breath { transform-origin: 50% 100%; }
+
+.archie-sleep .tail { animation: none; }
+.archie-sleep .breath { animation: breathe 3s ease-in-out infinite; }
+.archie-sleep .zzz text { animation: drift 3s ease-in-out infinite; }
+.archie-sleep .zzz text + text { animation-delay: .5s; }
+.archie-curious .head { animation: tilt 3.2s ease-in-out infinite; }
+.archie-discover .whole { animation: hop .7s ease-in-out 3; }
+.archie-petted .tail, .archie-discover .tail { animation-duration: .5s; }
+.archie-petted .head { animation: lean 1.5s ease-in-out infinite; }
+.archie-sniff .head { animation: sniff .5s ease-in-out infinite; }
+.archie-run .whole { animation: hop .36s ease-in-out infinite; }
+.archie-run .leg-a { animation: stride .36s ease-in-out infinite alternate; }
+.archie-run .leg-b { animation: stride .36s ease-in-out infinite alternate-reverse; }
+.archie-run .tail { animation-duration: .36s; }
+.archie-celebrate .whole { animation: hop .6s ease-in-out infinite; }
+.archie-celebrate .tail { animation-duration: .3s; }
+
+.petting .hand { animation: stroke 1.5s ease-in-out infinite; }
+.petting .heart { transform-origin: center; animation: float 2.2s ease-out infinite; }
+
+.ref-body { transform-origin: 50% 100%; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.ref-arm { transform-origin: 8% 80%; animation: forbid 2.4s ease-in-out both; }
+.ref-head { transform-origin: 50% 90%; animation: refuse .5s .9s ease-in-out 3; }
+
+@keyframes wag { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+@keyframes ear { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-9deg); } 96% { transform: rotate(4deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
+@keyframes breathe { 50% { transform: scaleY(1.045); } }
+@keyframes drift { 0% { opacity: 0; transform: translateY(12px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+@keyframes tilt { 0%, 20%, 100% { transform: none; } 40%, 80% { transform: rotate(13deg); } }
+@keyframes hop { 50% { transform: translateY(-16px); } }
+@keyframes lean { 50% { transform: rotate(3deg) translateY(4px); } }
+@keyframes sniff { 50% { transform: translate(3px, 5px); } }
+@keyframes stride { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+@keyframes stroke { 0%, 100% { transform: translate(-16px, -3px) rotate(-2deg); } 50% { transform: translate(20px, 4px) rotate(3deg); } }
+@keyframes float { 0% { opacity: 0; transform: translateY(16px) scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1.1); } }
+@keyframes pop { from { transform: translateY(120%); } to { transform: none; } }
+@keyframes forbid { 0%, 15% { transform: rotate(-125deg); } 35%, 60%, 80%, 100% { transform: rotate(17deg); } 50%, 70% { transform: rotate(9deg); } }
+@keyframes refuse { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .archie *, .petting *, .referee * { animation: none !important; }
+}

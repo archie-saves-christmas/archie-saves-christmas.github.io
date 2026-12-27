@@ -1,0 +1,90 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CHAPTERS } from '../src/config/campaign'
+import { de } from '../src/i18n/de'
+import { en, type TextKey } from '../src/i18n/en'
+import { ru } from '../src/i18n/ru'
+import { translate } from '../src/i18n/translate'
+import { formatUnlockDate, isAvailable, nextUnlock, unlockTime } from '../src/lib/dateLogic'
+import { emptySave, loadSave, parseSave, STORAGE_KEY, writeSave } from '../src/lib/storage'
+import { readTestTime } from '../src/lib/testClock'
+
+const openAt = (iso: string) => CHAPTERS.filter((chapter) => isAvailable(chapter, Date.parse(iso)))
+
+describe('unlock dates', () => {
+  it('opens each chapter exactly at midnight UTC', () => {
+    expect(openAt('2026-12-31T23:59:59.999Z')).toEqual([])
+    expect(openAt('2027-01-01T00:00:00.000Z')).toEqual([1])
+    expect(openAt('2027-01-03T23:59:59.999Z')).toEqual([1, 2, 3])
+    expect(openAt('2027-01-04T00:00:00.000Z')).toEqual([1, 2, 3, 4])
+    expect(openAt('2027-01-07T00:00:00.000Z')).toEqual([...CHAPTERS])
+  })
+  it('depends on the instant, not on the local time zone', () => {
+    expect(openAt('2027-01-01T01:00:00+01:00')).toEqual([1])
+    expect(openAt('2027-01-01T01:00:00+03:00')).toEqual([])
+    expect(formatUnlockDate(1, 'en-US')).toBe('January 1')
+    expect(formatUnlockDate(3, 'ru-RU')).toBe('3 января')
+    expect(formatUnlockDate(3, 'de-DE')).toBe('3. Januar')
+  })
+  it('works for other years, leap years included', () => {
+    expect(unlockTime(7, 2028)).toBe(Date.parse('2028-01-07T00:00:00Z'))
+    expect(isAvailable(1, Date.parse('2027-06-01T00:00:00Z'), 2028)).toBe(false)
+  })
+  it('knows the next unlock', () => {
+    expect(nextUnlock(Date.parse('2027-01-02T12:00:00Z'))).toBe(unlockTime(3))
+    expect(nextUnlock(Date.parse('2027-01-07T00:00:00Z'))).toBeNull()
+  })
+  it('reads the test clock as UTC', () => {
+    expect(readTestTime('?now=2027-01-03')).toBe(unlockTime(3))
+    expect(readTestTime('?now=2027-01-02T23:59:58')).toBe(unlockTime(3) - 2000)
+    expect(readTestTime('?now=soon')).toBeNull()
+    expect(readTestTime('')).toBeNull()
+  })
+})
+
+describe('storage', () => {
+  beforeEach(() => window.localStorage.clear())
+  afterEach(() => vi.restoreAllMocks())
+
+  it('starts in Moomin with sound', () => {
+    expect(loadSave().settings).toEqual({ soundEnabled: true, language: 'moomin' })
+  })
+  it('keeps what was saved', () => {
+    const save = { ...emptySave(), completedChapters: [1 as const], chapterProgress: { 2: ['a'] }, settings: { soundEnabled: false, language: 'ru' as const } }
+    writeSave(save)
+    expect(loadSave()).toEqual(save)
+  })
+  it('survives broken or unknown data', () => {
+    for (const raw of ['{', 'null', '[]', '"x"', '{"schemaVersion":99}']) expect(parseSave(raw)).toEqual(emptySave())
+    const odd = { schemaVersion: 1, campaignYear: 2027, completedChapters: [1, 9, 'x'], revealedLockedChapters: 'no', chapterProgress: { 1: [1, 'paws'] }, settings: { language: 'fr' } }
+    expect(parseSave(JSON.stringify(odd))).toEqual({ ...emptySave(), completedChapters: [1], chapterProgress: { 1: ['paws'] } })
+  })
+  it('keeps settings but not progress in a new year', () => {
+    const old = { ...emptySave(), campaignYear: 2026, completedChapters: [1], settings: { soundEnabled: false, language: 'de' } }
+    expect(parseSave(JSON.stringify(old))).toEqual({ ...emptySave(), settings: old.settings })
+  })
+  it('does not crash when localStorage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
+    expect(loadSave(STORAGE_KEY)).toEqual(emptySave())
+    expect(() => writeSave(emptySave())).not.toThrow()
+  })
+})
+
+describe('languages', () => {
+  it('says moomin only in Moomin', () => {
+    expect(translate('moomin', 'greeting')).toBe('Good moomin! How are you moomin?')
+    expect(translate('en', 'greeting')).toBe('Good morning! How are you?')
+  })
+  it('leaves no markup or placeholder behind and uses the same placeholders everywhere', () => {
+    const names = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort()
+    for (const key of Object.keys(en) as TextKey[]) {
+      for (const language of ['moomin', 'en'] as const) {
+        const text = translate(language, key, { n: 1, total: 2, date: 'x' })
+        expect(text).not.toMatch(/[[\]{}|]/)
+        if (language === 'en') expect(text).not.toMatch(/moomin/i)
+      }
+      expect(names(de[key])).toEqual(names(en[key]))
+      expect(names(ru[key])).toEqual(names(en[key]))
+    }
+  })
+})
