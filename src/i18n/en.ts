@@ -78,6 +78,8 @@ export const en = {
   c2solved: 'It shines! The whole forest goes "ooooh". Archie says it was a sneeze.',
   c2end: 'Archie carries the star home all by himself, with his head held high. He only bumps into two trees.',
   c2tease: 'A soggy note is tied to the star. It looks like a treasure map. Somebody has drawn a bone on it.',
+  x2: 'The star again, but now its pieces hang together. When you turn one, others turn along. Every point has to face outwards.',
+  x2end: 'Every point is in its place, and nobody got dizzy. Except for Archie, who turned along every single time. What a [[brilliant|moomin]] piece of work!',
   startOver: 'Start this pond again',
   left: 'Left', up: 'Up', down: 'Down', right: 'Right',
 

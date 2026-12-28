@@ -26,7 +26,7 @@ A small Christmas adventure for one player: seven chapters, one for each day fro
 | `src/chapters/` | one file per chapter. `chapters/index.ts` lists them |
 | `src/lib/ice.ts` | the maps of the frozen pond in chapter 3. `npm test` checks that they can be solved |
 
-A solved chapter can have a challenge without the story (`CHALLENGES` in `chapters/index.ts`, so far only chapter 1).
+A solved chapter can have a challenge without the story (listed in `CHALLENGES` in `chapters/index.ts`).
 
 Moomin is English in which nice words become "moomin". Only mark words in a positive context.
 "Бодрая утка" in the Russian greeting is an inside joke too, not a typo.

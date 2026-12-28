@@ -76,6 +76,8 @@ export const de: Strings = {
   c2solved: 'Er leuchtet! Der ganze Wald macht „Ooooh“. Archie sagt, er habe nur geniest.',
   c2end: 'Archie trägt den Stern ganz allein nach Hause, mit hoch erhobenem Kopf. Er stößt nur gegen zwei Bäume.',
   c2tease: 'Am Stern hängt ein feuchter Zettel. Er sieht aus wie eine Schatzkarte. Jemand hat einen Knochen darauf gemalt.',
+  x2: 'Noch einmal der Stern, aber jetzt hängen seine Teile zusammen. Wenn du eines drehst, drehen sich andere mit. Jede Zacke muss nach außen zeigen.',
+  x2end: 'Jede Zacke sitzt, und niemandem ist schwindelig. Außer Archie, der sich jedes Mal mitgedreht hat. Großartig gemacht!',
   startOver: 'Diesen Teich neu beginnen',
   left: 'Links', up: 'Hoch', down: 'Runter', right: 'Rechts',
 

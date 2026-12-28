@@ -7,6 +7,7 @@ import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
+import { isMended, tangledStart, turnPiece } from '../lib/star'
 
 const STORY: Beat[] = [
   { place: 'forest', pose: 'curious', text: 'c2s1' },
@@ -21,7 +22,19 @@ const PIECES = [
   { id: 'e', x: 300, y: 424, turn: -20 },
 ]
 
-export default function Chapter2({ onExit }: ChapterProps) {
+export default function Chapter2({ onExit, challenge }: ChapterProps) {
+  return challenge ? <Challenge onExit={onExit} /> : <Adventure onExit={onExit} />
+}
+
+/** Only the star, but its pieces hang together: whoever turns one of them turns others, too. */
+function Challenge({ onExit }: ChapterProps) {
+  const { completeChallenge } = useGame()
+  const [solved, setSolved] = useState(false)
+  if (!solved) return <MendStar tangled onDone={() => { completeChallenge(2); setSolved(true) }} />
+  return <Success text="x2end" button="back" onExit={onExit} />
+}
+
+function Adventure({ onExit }: ChapterProps) {
   const { complete } = useGame()
   const [step, setStep] = useState<'story' | 'search' | 'star' | 'end'>('story')
   if (step === 'story') return <Story beats={STORY} onDone={() => setStep('search')} />
@@ -110,16 +123,15 @@ function DarkForest({ onDone }: { onDone: () => void }) {
   )
 }
 
-function MendStar({ onDone }: { onDone: () => void }) {
+function MendStar({ tangled = false, onDone }: { tangled?: boolean; onDone: () => void }) {
   const { t, play } = useGame()
-  // Quarter turns so far. A piece is right when it has made full circles only.
-  const [turns, setTurns] = useState([1, 3, 2, 1, 2])
-  const solved = turns.every((turn) => turn % 4 === 0)
+  const [turns, setTurns] = useState(() => (tangled ? tangledStart() : [1, 3, 2, 1, 2]))
+  const solved = isMended(turns)
   const turn = (index: number) => {
     if (solved) return
-    const next = turns.map((value, i) => (i === index ? value + 1 : value))
+    const next = turnPiece(turns, index, tangled)
     setTurns(next)
-    play(next.every((value) => value % 4 === 0) ? 'success' : 'tap')
+    play(isMended(next) ? 'success' : 'tap')
   }
   return (
     <main className="chapter">
@@ -138,7 +150,7 @@ function MendStar({ onDone }: { onDone: () => void }) {
         </svg>
       </div>
       <div className="panel">
-        <p aria-live="polite">{t(solved ? 'c2solved' : 'c2puzzle')}</p>
+        <p aria-live="polite">{t(solved ? 'c2solved' : tangled ? 'x2' : 'c2puzzle')}</p>
         {solved && <button className="button" onClick={onDone}>{t('next')}</button>}
       </div>
     </main>

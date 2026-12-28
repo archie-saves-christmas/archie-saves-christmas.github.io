@@ -9,6 +9,7 @@ import { formatUnlockDate, isAvailable, nextUnlock, unlockTime } from '../src/li
 import { emptySave, loadSave, parseSave, STORAGE_KEY, writeSave } from '../src/lib/storage'
 import { find, PONDS, slide, STEP, type Cell, type Direction } from '../src/lib/ice'
 import { readIcing } from '../src/lib/icing'
+import { isMended, tangledStart, turnPiece } from '../src/lib/star'
 import { shuffled } from '../src/lib/shuffle'
 import { readTestTime } from '../src/lib/testClock'
 
@@ -105,6 +106,37 @@ describe('shuffled letter', () => {
       expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 24 }, (_, i) => i))
       expect(order.some((piece, place) => piece === place)).toBe(false)
     }
+  })
+})
+
+describe('tangled star', () => {
+  it('can be mended from every position', () => {
+    const queue = [[0, 0, 0, 0, 0]]
+    const seen = new Set([queue[0].join('')])
+    while (queue.length) {
+      const turns = queue.pop()!
+      for (let i = 0; i < 5; i++) {
+        const next = turnPiece(turns, i, true).map((turn) => turn % 4)
+        if (!seen.has(next.join(''))) queue.push(next)
+        seen.add(next.join(''))
+      }
+    }
+    // Four taps on the same piece undo themselves, so whatever can be reached from the mended star also leads back.
+    expect(seen.size).toBe(4 ** 5)
+  })
+  it('starts far away from the solution', () => {
+    for (let run = 0; run < 200; run++) {
+      const start = tangledStart()
+      expect(start.every((turn) => turn > 0 && turn < 4)).toBe(true)
+      const solutions = Array.from({ length: 4 ** 5 }, (_, n) => [0, 1, 2, 3, 4].map((i) => Math.floor(n / 4 ** i) % 4)).filter((taps) =>
+        isMended(taps.reduce((turns, times, i) => Array.from({ length: times }).reduce<number[]>((now) => turnPiece(now, i, true), turns), start)))
+      expect(solutions).toHaveLength(1)
+      expect(solutions[0].reduce((sum, n) => sum + n)).toBeGreaterThanOrEqual(9)
+    }
+  })
+  it('turns a single piece in the story', () => {
+    expect(turnPiece([1, 3, 2, 1, 2], 0, false)).toEqual([2, 3, 2, 1, 2])
+    expect(turnPiece([1, 3, 2, 1, 2], 0, true)).toEqual([2, 4, 2, 1, 3])
   })
 })
 
