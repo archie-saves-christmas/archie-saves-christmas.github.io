@@ -61,7 +61,7 @@ export const en = {
   mastered: 'Mastered',
   challengeStart: 'Start the challenge',
   storyAgain: 'Play the story again',
-  x1: 'The letter again, but now in 24 pieces. Archie has walked all over it. Tap two pieces to swap them.',
+  x1: 'The letter again, but now in 24 pieces. The wind is very proud of itself. Tap two pieces to swap them.',
   x1end: 'Twenty-four pieces, and not a single one was eaten. Archie would like that to be written down somewhere. You are a [[genius|moomin genius]]!',
 
   c2s1: 'No star, no Christmas. The trail leads into the forest, and the forest is very dark. Archie is not afraid. He just prefers to walk exactly between your feet.',

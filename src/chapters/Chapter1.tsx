@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { ArchieFigure, type ArchiePose } from '../art/Archie'
@@ -8,6 +8,7 @@ import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
+import { blankPieces } from '../lib/blank'
 import { shuffled } from '../lib/shuffle'
 
 const STORY: Beat[] = [
@@ -132,6 +133,7 @@ function TornLetter({ small = false, onDone }: { small?: boolean; onDone: () => 
   const { t, play } = useGame()
   const [order, setOrder] = useState(() => (small ? shuffled(cols * rows) : START))
   const [picked, setPicked] = useState<number | null>(null)
+  const board = useRef<HTMLDivElement>(null)
   const solved = order.every((piece, place) => piece === place)
 
   const tap = (place: number) => {
@@ -141,19 +143,23 @@ function TornLetter({ small = false, onDone }: { small?: boolean; onDone: () => 
     }
     const next = [...order]
     ;[next[picked], next[place]] = [next[place], next[picked]]
-    setOrder(next)
+    // Empty pieces look the same, so any of them may lie in any empty place.
+    const text = board.current?.querySelector<HTMLElement>('.letter-piece:not(.picked) .letter')
+    const blank = text ? blankPieces(text, cols, rows) : []
+    const done = next.every((piece, i) => piece === i || (blank[piece] && blank[i]))
+    setOrder(done ? next.map((_, i) => i) : next)
     setPicked(null)
-    play(next.every((piece, i) => piece === i) ? 'success' : 'tap')
+    play(done ? 'success' : 'tap')
   }
 
   return (
     <main className="chapter">
       <div className="stage stage-table">
-        <div className={`letter-board${small ? ' small' : ''}${solved ? ' solved' : ''}`}>
+        <div ref={board} className={`letter-board${small ? ' small' : ''}${solved ? ' solved' : ''}`}>
           {order.map((piece, place) => (
             <button key={piece} className={`letter-piece${picked === place ? ' picked' : ''}`} onClick={() => tap(place)} disabled={solved} aria-label={t('piece', { n: piece + 1 })} aria-pressed={picked === place}>
               <span className="letter-window" aria-hidden="true">
-                <span className="letter" style={{ left: `${-(piece % cols) * 100}%`, top: `${-Math.floor(piece / cols) * 100}%`, width: `${cols * 100}%`, height: `${rows * 100}%` }}>{small && <PawMarks />}<Letter /></span>
+                <span className="letter" style={{ left: `${-(piece % cols) * 100}%`, top: `${-Math.floor(piece / cols) * 100}%`, width: `${cols * 100}%`, height: `${rows * 100}%` }}><Letter /></span>
               </span>
             </button>
           ))}
@@ -164,20 +170,6 @@ function TornLetter({ small = false, onDone }: { small?: boolean; onDone: () => 
         {solved && <button className="button" onClick={onDone}>{t('next')}</button>}
       </div>
     </main>
-  )
-}
-
-/** A border and a paw print on each of the 24 pieces, so that no two of them look the same, not even the empty ones. */
-function PawMarks() {
-  return (
-    <svg className="letter-marks" viewBox="0 0 400 480" preserveAspectRatio="none">
-      <rect x="9" y="9" width="382" height="462" rx="10" fill="none" stroke="#e2574f" strokeWidth="4" />
-      <g fill="#e9c795">
-        {Array.from({ length: 24 }, (_, i) => (
-          <g key={i} transform={`translate(${(i % 4) * 100 + 28 + ((i * 37) % 45)} ${Math.floor(i / 4) * 80 + 26 + ((i * 23) % 29)}) rotate(${(i * 67) % 360}) scale(1.7) translate(-10 -10)`}><PawShape /></g>
-        ))}
-      </g>
-    </svg>
   )
 }
 

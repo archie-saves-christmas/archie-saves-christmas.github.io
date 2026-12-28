@@ -59,7 +59,7 @@ export const de: Strings = {
   mastered: 'Gemeistert',
   challengeStart: 'Challenge starten',
   storyAgain: 'Die Geschichte noch einmal spielen',
-  x1: 'Noch einmal der Brief, aber jetzt in 24 Teilen. Archie ist einmal quer darübergelaufen. Tippe auf zwei Teile, um sie zu tauschen.',
+  x1: 'Noch einmal der Brief, aber jetzt in 24 Teilen. Der Wind ist sehr stolz auf sich. Tippe auf zwei Teile, um sie zu tauschen.',
   x1end: 'Vierundzwanzig Teile, und kein einziges wurde gefressen. Archie möchte, dass das irgendwo festgehalten wird. Du bist genial!',
 
   c2s1: 'Kein Stern, kein Weihnachten. Die Spur führt in den Wald, und der Wald ist sehr dunkel. Archie hat keine Angst. Er läuft nur am liebsten genau zwischen deinen Füßen.',
