@@ -6,6 +6,7 @@ import { ITEMS } from '../art/Items'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
+import { MusicTiles } from './MusicTiles'
 
 const STORY: Beat[] = [
   { place: 'porch', pose: 'curious', text: 'c5s1' },
@@ -23,11 +24,24 @@ const TUNE = [0, 3, 3, 2, 3, 1, 0, 0]
 const ROUNDS = [TUNE.slice(0, 4), TUNE.slice(0, 6), TUNE]
 const BEAT = 620
 
-export default function Chapter5({ onExit }: ChapterProps) {
+export default function Chapter5({ onExit, challenge }: ChapterProps) {
+  return challenge ? <Challenge onExit={onExit} /> : <Adventure onExit={onExit} />
+}
+
+/** Only the music tiles, with the whole song and faster. */
+function Challenge({ onExit }: ChapterProps) {
+  const { completeChallenge } = useGame()
+  const [step, setStep] = useState<'play' | 'end'>('play')
+  if (step === 'play') return <MusicTiles hard onDone={() => { completeChallenge(5); setStep('end') }} />
+  return <Success text="x5end" button="back" onExit={onExit} />
+}
+
+function Adventure({ onExit }: ChapterProps) {
   const { complete } = useGame()
-  const [step, setStep] = useState<'story' | 'bells' | 'end'>('story')
+  const [step, setStep] = useState<'story' | 'bells' | 'tiles' | 'end'>('story')
   if (step === 'story') return <Story beats={STORY} onDone={() => setStep('bells')} />
-  if (step === 'bells') return <Bells onDone={() => { complete(5); setStep('end') }} />
+  if (step === 'bells') return <Bells onDone={() => setStep('tiles')} />
+  if (step === 'tiles') return <MusicTiles onDone={() => { complete(5); setStep('end') }} />
   return <Success text="c5end" tease="c5tease" onExit={onExit} />
 }
 

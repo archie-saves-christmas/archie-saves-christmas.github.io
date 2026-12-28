@@ -172,7 +172,18 @@ li:nth-child(7) .card-picture { background: #b52f2b; }
 .score i i { width: 9px; height: 9px; border: 2px solid #8fa6cf; border-radius: 50%; }
 .score .goal { border-color: #4da3ff; background: #4da3ff; }
 .score .miss { border-color: #e2574f; background: #e2574f; }
-.dusk { transition: opacity .8s; }
+.dusk { opacity: 0; animation: dusk 1.6s ease-out; }
+@keyframes dusk { 0%, 30% { opacity: .75; } }
+.stage-tiles { background: #22335c; }
+.stage-tiles .scene { max-height: calc(100dvh - 238px); }
+.lane { cursor: pointer; outline: none; touch-action: none; }
+.waiting { animation: twinkle .7s ease-in-out infinite; }
+.chime { transform-box: fill-box; transform-origin: center; opacity: 0; animation: chime .4s ease-out; }
+@keyframes chime { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.4); } }
+.stage-wires { background: #1f2b4d; }
+.wires { overflow: visible; max-height: calc(100dvh - 268px); touch-action: manipulation; }
+.wires.many { max-height: calc(100dvh - 246px); }
+.wires .turning { transition: transform .16s ease-out; }
 
 /* Dialogs */
 .dialog { width: min(92vw, 420px); max-height: 92dvh; padding: 0; border: 0; border-radius: 24px; background: var(--paper); color: inherit; }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, 
 import { useGame } from '../app/game'
 import { ArchieBack } from '../art/Archie'
 import { Fir } from '../art/Backdrop'
-import { PawShape } from '../art/shapes'
+import { Hearts, PawShape } from '../art/shapes'
 import { advance, EASY, HARD, JUMP, layCourse, leap, startRun, toLane, type Run, type Thing } from '../lib/run'
 
 // The picture is 400 by 390. Things far away are small and close to the horizon.
@@ -152,7 +152,7 @@ export function RunHome({ hard = false, onDone }: { hard?: boolean; onDone: () =
             <path d="M56 25H336" stroke="#8fa6cf" strokeWidth="4" strokeLinecap="round" />
             <path d="M334 34V22L346 13L358 22V34Z" fill="#e2574f" stroke="#fff8e8" strokeWidth="2" strokeLinejoin="round" />
             <g transform={`translate(${46 + Math.min(way / course.length, 1) * 276} 14) scale(1.1)`} fill="#f6c344"><PawShape /></g>
-            {hard && [0, 1, 2].map((i) => <path key={i} transform={`translate(${346 - i * 34} 62) scale(.8)`} d="M0 14C-30-6-16-26 0-12C16-26 30-6 0 14Z" fill={i < level.bumps - hits ? '#e2574f' : 'none'} stroke="#fff8e8" strokeWidth="3" />)}
+            {hard && <Hearts left={level.bumps - hits} of={level.bumps} x={346} y={62} />}
           </g>
         </svg>
       </div>

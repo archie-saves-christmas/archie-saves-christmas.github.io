@@ -37,6 +37,10 @@ The sugar balls of chapter 4 (`src/chapters/BallSort.tsx`, rules and sizes in `s
 
 After the ponds of chapter 3 Archie runs home (`src/chapters/RunHome.tsx`, rules, speed and length in `src/lib/run.ts`). The easy run of the story cannot be lost; in the challenge the third bump ends it. `npm test` checks that every course has a way through.
 
+After the bells of chapter 5 comes Jingle Bells on falling tiles (`src/chapters/MusicTiles.tsx`, song and speed in `src/lib/song.ts`). In the story the song waits for every note; in the challenge it is longer, gets faster, and the third miss ends it. The keys 1 to 4 work too.
+
+In chapter 6 the lights need power (`src/chapters/Wiring.tsx`, rules in `src/lib/circuit.ts`): turn the wires until every lamp is connected to the socket. The wires grow from the socket and are turned at random afterwards, so there is always a way. A lamp shines as long as it has power, and the puzzle is solved when all of them do. The challenge has more wires.
+
 The game of chapter 7 is a hockey shootout (`src/chapters/Hockey.tsx`, rules in `src/lib/hockey.ts`): five shooters per team, then in pairs until one team leads. Only a win ends the chapter. After every lost match Khimik gets a little slower. The jerseys are our own drawings, not the logos of the clubs.
 
 The challenge of chapter 7 (`src/chapters/Practice.tsx`) is a joke: she practises against Archie, who catches every puck. She cannot score, so playing it to the end counts as mastered.

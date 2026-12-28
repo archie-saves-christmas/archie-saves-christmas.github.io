@@ -46,7 +46,6 @@
 .bell.ringing { animation: ding .2s ease-in-out 2; }
 .light { animation: twinkle 1.4s ease-in-out infinite; }
 .light:nth-child(2n) { animation-delay: .7s; }
-.dim .light { animation: none; opacity: .3; }
 .page { animation: twinkle 1.6s ease-in-out infinite; }
 
 @keyframes ding { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }

@@ -8,6 +8,7 @@ import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
+import { Wiring } from './Wiring'
 
 const STORY: Beat[] = [
   { place: 'home', pose: 'sit', text: 'c6s1' },
@@ -20,12 +21,26 @@ const THINGS: [Placed, Home][] = [
 ]
 const REFUSAL: Record<Home, TextKey> = { tree: 'c6noTree', table: 'c6noTable', basket: 'c6noBasket' }
 
-export default function Chapter6({ onExit }: ChapterProps) {
+export default function Chapter6({ onExit, challenge }: ChapterProps) {
+  return challenge ? <Challenge onExit={onExit} /> : <Adventure onExit={onExit} />
+}
+
+/** Only the wires, with more of them. */
+function Challenge({ onExit }: ChapterProps) {
+  const { completeChallenge } = useGame()
+  const [step, setStep] = useState<'play' | 'lit' | 'end'>('play')
+  if (step === 'play') return <Wiring hard onDone={() => { completeChallenge(6); setStep('lit') }} />
+  if (step === 'lit') return <Lights onDone={() => setStep('end')} />
+  return <Success text="x6end" button="back" onExit={onExit} />
+}
+
+function Adventure({ onExit }: ChapterProps) {
   const { complete } = useGame()
-  const [step, setStep] = useState<'story' | 'sort' | 'light' | 'end'>('story')
+  const [step, setStep] = useState<'story' | 'sort' | 'wires' | 'lit' | 'end'>('story')
   if (step === 'story') return <Story beats={STORY} onDone={() => setStep('sort')} />
-  if (step === 'sort') return <Sorting onDone={() => setStep('light')} />
-  if (step === 'light') return <Lights onDone={() => { complete(6); setStep('end') }} />
+  if (step === 'sort') return <Sorting onDone={() => setStep('wires')} />
+  if (step === 'wires') return <Wiring onDone={() => { complete(6); setStep('lit') }} />
+  if (step === 'lit') return <Lights onDone={() => setStep('end')} />
   return <Success text="c6end" tease="c6tease" onExit={onExit} />
 }
 

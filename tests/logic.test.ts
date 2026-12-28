@@ -8,6 +8,8 @@ import { translate } from '../src/i18n/translate'
 import { formatUnlockDate, isAvailable, nextUnlock, unlockTime } from '../src/lib/dateLogic'
 import { emptySave, loadSave, parseSave, STORAGE_KEY, writeSave } from '../src/lib/storage'
 import { find, PONDS, slide, STEP, type Cell, type Direction } from '../src/lib/ice'
+import { countLamps, growCircuit, isLit, LARGE, makeCircuit, powered, SMALL, turnTile } from '../src/lib/circuit'
+import { advanceSong, FAST, isOver, layOut, SLOW, startSong, tapLane } from '../src/lib/song'
 import { fillTubes, HEIGHT, isDeadEnd, isFull, isSorted, isStuck, movable, pour, SIMPLE, solve, TRICKY } from '../src/lib/tubes'
 import { isMended, tangledStart, turnPiece } from '../src/lib/star'
 import { advance, EASY, HARD, JUMP, layCourse, leap, startRun, toLane, type Course, type Level, type Run } from '../src/lib/run'
@@ -262,6 +264,62 @@ describe('sugar balls', () => {
         expect(isDeadEnd(tubes)).toBe(false)
       }
     }
+  })
+})
+
+describe('music tiles', () => {
+  // Plays every note at the right moment, plus the given delay.
+  const perform = (level: typeof SLOW, delay: number, skip: (note: number) => boolean = () => false) => {
+    const notes = layOut(level)
+    let now = startSong()
+    for (let frame = 0; frame < 20000 && !isOver(notes, now) && now.misses < level.misses; frame++) {
+      now = advanceSong(notes, level, now, 16)
+      const due = notes.findIndex((note, i) => !now.marks[i] && now.time >= note.at + (level.waits ? 0 : delay))
+      if (due >= 0 && !skip(due)) now = tapLane(notes, level, now, notes[due].lane).now
+    }
+    return { notes, now }
+  }
+  it.each([['slow', SLOW], ['fast', FAST]] as const)('the %s song can be played without a miss', (_, level) => {
+    for (const delay of [-100, 0, 120]) {
+      const { notes, now } = perform(level, delay)
+      expect(now.misses).toBe(0)
+      expect(notes.every((_, i) => now.marks[i] === 'played')).toBe(true)
+    }
+  })
+  it('waits in the story, and stops after three misses in the challenge', () => {
+    expect(perform(SLOW, 0, () => true).now).toMatchObject({ time: 0, misses: 0 })
+    expect(perform(FAST, 0, () => true).now.misses).toBe(3)
+    expect(perform(FAST, 0, (note) => note === 5).now.misses).toBeGreaterThan(0)
+  })
+  it('counts a tap on the wrong lane only in the challenge, and never one on empty lanes', () => {
+    for (const [level, misses] of [[SLOW, 0], [FAST, 1]] as const) {
+      const notes = layOut(level)
+      expect(tapLane(notes, level, startSong(), 0).now.misses).toBe(0)
+      const now = { ...startSong(), time: notes[0].at }
+      expect(tapLane(notes, level, now, (notes[0].lane + 1) % level.lanes).now.misses).toBe(misses)
+    }
+  })
+  it('never asks for two quick notes in the same lane', () => {
+    for (let i = 0; i < 50; i++) layOut(FAST).forEach((note, n, all) => expect(n > 0 && note.at - all[n - 1].at < 560 && all[n - 1].length < 300 && note.lane === all[n - 1].lane).toBe(false))
+  })
+})
+
+describe('circuit', () => {
+  it.each([['small', SMALL], ['large', LARGE]] as const)('the %s one always starts dark and can be completed', (_, level) => {
+    for (let i = 0; i < 200; i++) {
+      const whole = growCircuit(level)
+      expect(isLit(whole)).toBe(true)
+      expect(powered(whole).size).toBe(level.cols * level.rows)
+      const start = makeCircuit(level)
+      expect(isLit(start)).toBe(false)
+      expect(countLamps(start)).toBeGreaterThanOrEqual(level.lamps)
+    }
+  })
+  it('turns a tile back after four turns and never the socket', () => {
+    const start = makeCircuit(LARGE)
+    const tile = (start.source + 1) % start.wires.length
+    expect([1, 2, 3, 4].reduce((circuit) => turnTile(circuit, tile), start)).toEqual(start)
+    expect(turnTile(start, start.source)).toBe(start)
   })
 })
 

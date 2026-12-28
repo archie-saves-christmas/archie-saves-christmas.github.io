@@ -13,3 +13,8 @@ export const STAR_PIECE = `M0 0L${point(45, -36)}L${point(100, 0)}L${point(45, 3
 export function PawShape() {
   return <><ellipse cx="10" cy="13.5" rx="4.8" ry="4" /><circle cx="3.8" cy="9" r="2" /><circle cx="7.6" cy="5" r="2.1" /><circle cx="12.4" cy="5" r="2.1" /><circle cx="16.2" cy="9" r="2" /></>
 }
+
+/** The hearts that are left, from right to left, for a dark background. */
+export function Hearts({ left, of, x, y }: { left: number; of: number; x: number; y: number }) {
+  return Array.from({ length: of }, (_, i) => <path key={i} transform={`translate(${x - i * 34} ${y}) scale(.8)`} d="M0 14C-30-6-16-26 0-12C16-26 30-6 0 14Z" fill={i < left ? '#e2574f' : 'none'} stroke="#fff8e8" strokeWidth="3" />)
+}
