@@ -3,7 +3,6 @@ import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { ArchieFigure, type ArchiePose } from '../art/Archie'
 import { Fir } from '../art/Backdrop'
-import { Snowman } from '../art/Friends'
 import { PawShape } from '../art/shapes'
 import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
@@ -17,8 +16,8 @@ const STORY: Beat[] = [
 ]
 const CLUES = ['paws', 'fur', 'cookie', 'paper'] as const
 type Clue = (typeof CLUES)[number]
-type Thing = Clue | 'snowman' | 'mailbox' | 'tree'
-const THINGS: Thing[] = [...CLUES, 'snowman', 'mailbox', 'tree']
+type Thing = Clue | 'sled' | 'mailbox' | 'tree'
+const THINGS: Thing[] = [...CLUES, 'sled', 'mailbox', 'tree']
 const line = { stroke: '#4b2f1f', strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 
 export default function Chapter1({ onExit }: ChapterProps) {
@@ -71,8 +70,11 @@ function Porch({ onDone }: { onDone: () => void }) {
             <path d="M-24 12V-8Q-24-22-10-22H12Q24-22 24-8V12Z" fill="#4f7fb5" {...line} />
             <path d="M-14-4H14" {...line} /><path d="M24-14H34V-24H24Z" fill="#e2574f" {...line} />
           </Spot>
-          <Spot {...spot('snowman', 356, 300, 48)}>
-            <Snowman />
+          <Spot {...spot('sled', 352, 318, 42)}>
+            <path d="M-34 30H30Q44 30 40 14M-20 30V12M18 30V12" fill="none" {...line} strokeWidth={5} />
+            <path d="M-40 2H36Q42 2 42 8T36 14H-40Z" fill="#c9342f" {...line} />
+            <path d="M-34 8H34" stroke="#f6c344" strokeWidth="3" />
+            <path d="M40 8Q58-2 48-22" fill="none" stroke="#8a5530" strokeWidth="3" strokeLinecap="round" />
           </Spot>
           <Spot {...spot('paper', 252, 324, 30)}>
             <path d="M-46-10H46L56 14H-56Z" fill="#8a5a3c" {...line} />

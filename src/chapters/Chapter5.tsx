@@ -19,7 +19,8 @@ const BELLS = [
   { hertz: 880, colour: '#3f74b8', size: 0.88 },
 ]
 const TUNE = [0, 3, 3, 2, 3, 1, 0, 0]
-const ROUNDS = [TUNE.slice(0, 4), TUNE.slice(4), TUNE]
+// Each round repeats the one before and adds two notes.
+const ROUNDS = [TUNE.slice(0, 4), TUNE.slice(0, 6), TUNE]
 const BEAT = 620
 
 export default function Chapter5({ onExit }: ChapterProps) {
@@ -119,8 +120,9 @@ function Bells({ onDone }: { onDone: () => void }) {
           ))}
           <g>{ROUNDS[round].map((bell, i) => {
             const x = 200 + (i - (ROUNDS[round].length - 1) / 2) * 36
-            const show = i < played || (round === 2 && !listening) || done
-            return <circle key={i} cx={x} cy="172" r={i === played && !listening && !done ? 14 : 10} fill={show ? BELLS[bell].colour : '#fffaf0'} opacity={i < played || !show || done ? 1 : 0.55} stroke="#4b2f1f" strokeWidth="2.5" />
+            // A dot only gets its colour once the note was played, so it never gives the answer away.
+            const show = i < played || done
+            return <circle key={i} cx={x} cy="172" r={i === played && !listening && !done ? 14 : 10} fill={show ? BELLS[bell].colour : '#fffaf0'} stroke="#4b2f1f" strokeWidth="2.5" />
           })}</g>
           <g transform="translate(200 290) scale(.35)"><ArchieFigure pose={done ? 'petted' : lit === null ? 'curious' : 'discover'} /></g>
         </svg>

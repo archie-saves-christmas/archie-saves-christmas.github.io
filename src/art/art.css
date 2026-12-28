@@ -38,8 +38,7 @@
 .light { animation: twinkle 1.4s ease-in-out infinite; }
 .light:nth-child(2n) { animation-delay: .7s; }
 .dim .light { animation: none; opacity: .3; }
-.party.all .guest > g { transform-box: fill-box; animation: cheer .8s ease-in-out infinite; }
-.party.all .guest:nth-child(2n) > g { animation-delay: .3s; }
+.stamp { transform-box: fill-box; transform-origin: center; animation: pop .35s cubic-bezier(.3, 1.6, .5, 1) both; }
 .page { animation: twinkle 1.6s ease-in-out infinite; }
 
 @keyframes ding { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ArchieFigure } from './Archie'
 import './art.css'
 
@@ -39,12 +40,12 @@ export function LeftHand() {
   )
 }
 
-/** Reward scene: her left hand with the white smartwatch strokes Archie's head. */
-export function Petting({ label = 'Good boy, Archie!', hat = false }: { label?: string; hat?: boolean }) {
+/** Reward scene: her left hand with the white smartwatch strokes Archie's head, or somebody else's. */
+export function Petting({ label = 'Good boy, Archie!', hat = false, children }: { label?: string; hat?: boolean; children?: ReactNode }) {
   return (
     <svg viewBox="-260 -330 480 460" role="img" aria-label={label} className="petting">
       <ellipse cx="0" cy="112" rx="130" ry="12" fill="#3b2a3f" opacity=".16" />
-      <ArchieFigure pose="petted" hat={hat} />
+      {children ?? <ArchieFigure pose="petted" hat={hat} />}
       <g transform="translate(-14 -224) rotate(12)">
         <LeftHand />
       </g>

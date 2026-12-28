@@ -1,3 +1,4 @@
+import { archieHolds, goalieAt, isSaved } from '../src/lib/hockey'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CHAPTERS } from '../src/config/campaign'
 import { de } from '../src/i18n/de'
@@ -121,5 +122,18 @@ describe('gingerbread', () => {
   it('reads the icing back and ignores nonsense', () => {
     expect(readIcing(['0:3', '2:5', 'x', '1:99'])).toEqual([3, undefined, 5])
     expect(readIcing(undefined)).toEqual([])
+  })
+})
+
+describe('hockey', () => {
+  it('leaves an open target wherever the goalkeeper stands', () => {
+    for (let ms = 0; ms < 20000; ms += 50) expect([0, 1, 2].some((target) => !isSaved(target, goalieAt(ms, 0)))).toBe(true)
+  })
+  it('can stop every target at some moment', () => {
+    for (const target of [0, 1, 2]) expect(Array.from({ length: 60 }, (_, i) => goalieAt(i * 50, 0)).some((x) => isSaved(target, x))).toBe(true)
+  })
+  it('never lets Khimik win', () => {
+    expect(archieHolds(0, 2, 1)).toBe(false)
+    expect(archieHolds(0, 2, 2)).toBe(true)
   })
 })

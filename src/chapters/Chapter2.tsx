@@ -2,7 +2,6 @@ import { useRef, useState, type PointerEvent } from 'react'
 import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { Fir } from '../art/Backdrop'
-import { Hedgehog, Owl, Squirrel } from '../art/Friends'
 import { STAR_PATH, STAR_PIECE } from '../art/shapes'
 import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
@@ -53,7 +52,7 @@ function DarkForest({ onDone }: { onDone: () => void }) {
     addProgress(2, id)
     setText('c2piece')
   }
-  const pickAnimal = (key: TextKey) => {
+  const pickOther = (key: TextKey) => {
     play('silly')
     setText(key)
   }
@@ -79,14 +78,18 @@ function DarkForest({ onDone }: { onDone: () => void }) {
           <g fill="#8a5a3c" {...line}><rect x="318" y="318" width="62" height="34" rx="8" /><ellipse cx="319" cy="335" rx="10" ry="17" fill="#d9b183" /></g>
           <path d="M330 320Q350 308 376 320Z" fill="#fff" />
 
-          <Spot {...at(168, 118)} r={30} label={t('c2owl')} onPick={() => pickAnimal('c2owl')}>
-            <Owl />
+          <Spot {...at(168, 118)} r={30} label={t('look', { n: 1 })} onPick={() => pickOther('c2mitten')}>
+            <path d="M-34-26Q0-34 44-20M8-29L20-42" fill="none" stroke="#6b4632" strokeWidth="6" strokeLinecap="round" />
+            <path d="M-13-8H13V8Q22-2 27 4Q30 12 14 24Q0 32-11 24Q-17 16-13-8Z" fill="#c9342f" {...line} />
+            <path d="M-16-18H16V-6H-16Z" fill="#fff8e8" {...line} />
           </Spot>
-          <Spot {...at(132, 418)} r={34} label={t('c2hedgehog')} onPick={() => pickAnimal('c2hedgehog')}>
-            <Hedgehog />
+          <Spot {...at(132, 418)} r={34} label={t('look', { n: 2 })} onPick={() => pickOther('c2cone')}>
+            <path d="M0-24Q24-14 21 8Q14 27 0 27Q-14 27-21 8Q-24-14 0-24Z" fill="#a5663a" {...line} />
+            <path d="M-17-6Q-8 4 0-6Q8 4 17-6M-21 7Q-10 17 0 7Q10 17 21 7M-14 20Q-6 26 0 19Q6 26 14 20" fill="none" {...line} strokeWidth={2.5} />
           </Spot>
-          <Spot {...at(352, 296)} r={32} label={t('c2squirrel')} onPick={() => pickAnimal('c2squirrel')}>
-            <Squirrel />
+          <Spot {...at(352, 296)} r={32} label={t('look', { n: 3 })} onPick={() => pickOther('c2stick')}>
+            <path d="M-36 20L34-8M2 5L-6-16M16-1L30 12" fill="none" stroke="#4b2f1f" strokeWidth="14" strokeLinecap="round" />
+            <path d="M-36 20L34-8M2 5L-6-16M16-1L30 12" fill="none" stroke="#a5663a" strokeWidth="8" strokeLinecap="round" />
           </Spot>
           {missing.map((p) => (
             <Spot key={p.id} {...at(p.x, p.y)} r={28} label={t('piece', { n: PIECES.indexOf(p) + 1 })} onPick={() => pickPiece(p.id)}>

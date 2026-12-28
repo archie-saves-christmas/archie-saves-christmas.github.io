@@ -31,6 +31,8 @@ Moomin is English in which nice words become "moomin". Only mark words in a posi
 The petting hand must stay a left hand, so never mirror `LeftHand`.
 The mole only appears for locked chapters, never in the story.
 
+Chapter 7 ends with a bonus, a little hockey match (`src/chapters/Hockey.tsx`, rules in `src/lib/hockey.ts`). It cannot be lost. The jerseys are our own drawings, not the logos of the clubs.
+
 ## Publish
 
 1. Push to the `main` branch of a GitHub repository.

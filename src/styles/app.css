@@ -128,11 +128,15 @@ li:nth-child(7) .card-picture { background: #b52f2b; }
 .stage-music { background: #f7dfb0; }
 .current { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 12px; border-radius: 14px; background: #f8e2ae; animation: fade .4s; }
 .current svg { width: 58px; height: 58px; flex: none; }
-.suspects { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
-.suspects button { padding: 8px 6px 10px; border: 4px solid transparent; border-radius: 18px; background: #f9e4bd; font-family: var(--display); font-size: 1.15rem; line-height: 1.2; }
-.suspects svg { width: 100%; height: min(130px, 19dvh); }
-.suspects .asked { border-color: var(--gold); }
-.suspects button:disabled { opacity: .5; cursor: default; }
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+.teams button { padding: 8px 6px 10px; border: 4px solid transparent; border-radius: 18px; background: #f9e4bd; font-family: var(--display); font-size: 1.15rem; line-height: 1.2; }
+.teams svg { width: 100%; height: min(130px, 19dvh); }
+.teams .asked { border-color: var(--gold); }
+.teams button:disabled { opacity: .5; cursor: default; }
+.stage-rink { position: relative; background: #d6ebf5; }
+.keeper { transition: transform .22s ease-out; }
+.score { position: absolute; top: 8px; left: 50%; display: flex; gap: 10px; align-items: baseline; padding: 4px 16px; border-radius: 14px; background: #22335c; color: #fff8e8; font-weight: 800; white-space: nowrap; transform: translateX(-50%); }
+.score b { font-size: 1.35rem; }
 .dusk { transition: opacity .8s; }
 
 /* Dialogs */
@@ -151,6 +155,10 @@ li:nth-child(7) .card-picture { background: #b52f2b; }
 .choice input:checked + span { border-color: #2f6b57; background: #2f6b57; color: #fff; }
 .choice input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
 
+@media (max-height: 740px) {
+  .teams svg { height: 14dvh; }
+}
+
 /* Small phones, such as the first iPhone SE (320 by 568), or any phone with the browser bars showing. */
 @media (max-height: 640px), (max-width: 350px) {
   :root { font-size: 15.5px; line-height: 1.42; }
@@ -162,6 +170,9 @@ li:nth-child(7) .card-picture { background: #b52f2b; }
   .tease { padding: 9px 12px; }
   .petting { max-height: 34dvh; }
   .stage-table { padding: 12px; }
+  .teams { gap: 8px; padding: 8px; }
+  .teams button { padding: 4px 4px 6px; font-size: 1rem; }
+  .teams svg { height: 13dvh; }
   .letter-board { max-width: min(400px, max(230px, calc((100dvh - 230px) / 1.2))); }
   .mend { max-height: calc(100dvh - 245px); }
 }
