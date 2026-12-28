@@ -1,4 +1,4 @@
-import { archieHolds, goalieAt, isSaved } from '../src/lib/hockey'
+import { goalieAt, isSaved, winner } from '../src/lib/hockey'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CHAPTERS } from '../src/config/campaign'
 import { de } from '../src/i18n/de'
@@ -132,8 +132,21 @@ describe('hockey', () => {
   it('can stop every target at some moment', () => {
     for (const target of [0, 1, 2]) expect(Array.from({ length: 60 }, (_, i) => goalieAt(i * 50, 0)).some((x) => isSaved(target, x))).toBe(true)
   })
-  it('never lets Khimik win', () => {
-    expect(archieHolds(0, 2, 1)).toBe(false)
-    expect(archieHolds(0, 2, 2)).toBe(true)
+  const shots = (text: string) => [...text].map((c) => c === 'x')
+  it.each([
+    ['', '', null],
+    ['xxx', '--', null],
+    ['xxx', '---', 'sokol'],
+    ['---', 'xxx', 'khimik'],
+    ['xx---', 'x-x-', null],
+    ['xx---', 'x-x-x', 'khimik'],
+    ['xx--x', 'x-x--', 'sokol'],
+    ['xx---', 'xx---', null],
+    ['xx---x', 'xx---', null],
+    ['xx---x', 'xx---x', null],
+    ['xx---x', 'xx----', 'sokol'],
+    ['xx----', 'xx---x', 'khimik'],
+  ])('shootout %s against %s: %s', (sokol, khimik, result) => {
+    expect(winner(shots(sokol), shots(khimik))).toBe(result)
   })
 })

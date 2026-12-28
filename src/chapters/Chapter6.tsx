@@ -3,6 +3,7 @@ import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { Gingerbread, ItemPicture } from '../art/Items'
 import { RoomBasket, RoomTable, RoomTree, RoomWall, type Placed } from '../art/Room'
+import { Lights } from '../components/Lights'
 import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
@@ -22,9 +23,10 @@ const REFUSAL: Record<Home, TextKey> = { tree: 'c6noTree', table: 'c6noTable', b
 
 export default function Chapter6({ onExit }: ChapterProps) {
   const { complete } = useGame()
-  const [step, setStep] = useState<'story' | 'sort' | 'end'>('story')
+  const [step, setStep] = useState<'story' | 'sort' | 'light' | 'end'>('story')
   if (step === 'story') return <Story beats={STORY} onDone={() => setStep('sort')} />
-  if (step === 'sort') return <Sorting onDone={() => { complete(6); setStep('end') }} />
+  if (step === 'sort') return <Sorting onDone={() => setStep('light')} />
+  if (step === 'light') return <Lights onDone={() => { complete(6); setStep('end') }} />
   return <Success text="c6end" tease="c6tease" onExit={onExit} />
 }
 

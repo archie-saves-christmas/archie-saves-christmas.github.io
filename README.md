@@ -31,7 +31,7 @@ Moomin is English in which nice words become "moomin". Only mark words in a posi
 The petting hand must stay a left hand, so never mirror `LeftHand`.
 The mole only appears for locked chapters, never in the story.
 
-Chapter 7 ends with a bonus, a little hockey match (`src/chapters/Hockey.tsx`, rules in `src/lib/hockey.ts`). It cannot be lost. The jerseys are our own drawings, not the logos of the clubs.
+The game of chapter 7 is a hockey shootout (`src/chapters/Hockey.tsx`, rules in `src/lib/hockey.ts`): five shooters per team, then in pairs until one team leads. Only a win ends the chapter. After every lost match Khimik gets a little slower. The jerseys are our own drawings, not the logos of the clubs.
 
 ## Publish
 
