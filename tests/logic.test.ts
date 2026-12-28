@@ -9,6 +9,7 @@ import { formatUnlockDate, isAvailable, nextUnlock, unlockTime } from '../src/li
 import { emptySave, loadSave, parseSave, STORAGE_KEY, writeSave } from '../src/lib/storage'
 import { find, PONDS, slide, STEP, type Cell, type Direction } from '../src/lib/ice'
 import { readIcing } from '../src/lib/icing'
+import { shuffled } from '../src/lib/shuffle'
 import { readTestTime } from '../src/lib/testClock'
 
 const openAt = (iso: string) => CHAPTERS.filter((chapter) => isAvailable(chapter, Date.parse(iso)))
@@ -61,6 +62,11 @@ describe('storage', () => {
     const odd = { schemaVersion: 1, campaignYear: 2027, completedChapters: [1, 9, 'x'], revealedLockedChapters: 'no', chapterProgress: { 1: [1, 'paws'] }, settings: { language: 'fr' } }
     expect(parseSave(JSON.stringify(odd))).toEqual({ ...emptySave(), completedChapters: [1], chapterProgress: { 1: ['paws'] } })
   })
+  it('reads saves from before the challenges', () => {
+    const { completedChallenges: _, ...old } = { ...emptySave(), completedChapters: [1 as const] }
+    expect(parseSave(JSON.stringify(old))).toEqual({ ...emptySave(), completedChapters: [1] })
+    expect(parseSave(JSON.stringify({ ...old, completedChallenges: [1, 9] })).completedChallenges).toEqual([1])
+  })
   it('keeps settings but not progress in a new year', () => {
     const old = { ...emptySave(), campaignYear: 2026, completedChapters: [1], settings: { soundEnabled: false, language: 'de' } }
     expect(parseSave(JSON.stringify(old))).toEqual({ ...emptySave(), settings: old.settings })
@@ -88,6 +94,16 @@ describe('languages', () => {
       }
       expect(names(de[key])).toEqual(names(en[key]))
       expect(names(ru[key])).toEqual(names(en[key]))
+    }
+  })
+})
+
+describe('shuffled letter', () => {
+  it('has every piece once and none at its place', () => {
+    for (let run = 0; run < 200; run++) {
+      const order = shuffled(24)
+      expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 24 }, (_, i) => i))
+      expect(order.some((piece, place) => piece === place)).toBe(false)
     }
   })
 })

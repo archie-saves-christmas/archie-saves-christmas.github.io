@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { RefereeOverlay } from '../components/RefereeOverlay'
 import { SettingsDialog } from '../components/SettingsDialog'
-import { chapterModules } from '../chapters'
+import { ReplayDialog } from '../components/ReplayDialog'
+import { CHALLENGES, chapterModules } from '../chapters'
 import type { ChapterId } from '../config/campaign'
 import { useNow } from '../hooks/useNow'
 import { isAvailable } from '../lib/dateLogic'
@@ -13,9 +14,11 @@ import { Home } from './Home'
 const NotReady = lazy(() => import('../chapters/NotReady'))
 
 function Game() {
-  const { t, play, revealLocked } = useGame()
+  const { t, play, save, revealLocked } = useGame()
   const now = useNow()
   const [open, setOpen] = useState<ChapterId | null>(null)
+  const [challenge, setChallenge] = useState(false)
+  const [replay, setReplay] = useState<ChapterId | null>(null)
   const [refused, setRefused] = useState<ChapterId | null>(null)
   const [settings, setSettings] = useState(false)
 
@@ -23,10 +26,16 @@ function Game() {
     window.scrollTo(0, 0)
   }, [open])
 
+  const start = (chapter: ChapterId, hard: boolean) => {
+    setReplay(null)
+    setChallenge(hard)
+    setOpen(chapter)
+  }
   const openChapter = (chapter: ChapterId) => {
     if (isAvailable(chapter, currentTime())) {
       play('tap')
-      setOpen(chapter)
+      if (CHALLENGES.includes(chapter) && save.completedChapters.includes(chapter)) setReplay(chapter)
+      else start(chapter, false)
     } else {
       setRefused(chapter)
     }
@@ -48,11 +57,12 @@ function Game() {
       </nav>
       {Chapter ? (
         <Suspense fallback={<main className="chapter" />}>
-          <Chapter onExit={() => setOpen(null)} />
+          <Chapter challenge={challenge} onExit={() => setOpen(null)} />
         </Suspense>
       ) : (
         <Home now={now} onOpen={openChapter} />
       )}
+      {replay && <ReplayDialog chapter={replay} onPlay={(hard) => start(replay, hard)} onClose={() => setReplay(null)} />}
       {refused && <RefereeOverlay chapter={refused} onClose={closeReferee} />}
       {settings && <SettingsDialog onClose={() => setSettings(false)} />}
     </div>

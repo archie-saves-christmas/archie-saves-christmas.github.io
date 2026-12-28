@@ -40,6 +40,7 @@ function useGameState() {
       /** Marks a chapter as done. Its progress is cleared, so that it can be played again, except for what should be kept. */
       complete: (chapter: ChapterId, keep: string[] = []) =>
         setSave((s) => ({ ...s, completedChapters: include(s.completedChapters, chapter), chapterProgress: { ...s.chapterProgress, [chapter]: keep } })),
+      completeChallenge: (chapter: ChapterId) => setSave((s) => ({ ...s, completedChallenges: include(s.completedChallenges, chapter) })),
       addProgress: (chapter: ChapterId, item: string) =>
         setSave((s) => ({ ...s, chapterProgress: { ...s.chapterProgress, [chapter]: include(s.chapterProgress[chapter] ?? [], item) } })),
     }),

@@ -8,6 +8,7 @@ import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
+import { shuffled } from '../lib/shuffle'
 
 const STORY: Beat[] = [
   { place: 'home', pose: 'sleep', text: 'c1s1' },
@@ -20,7 +21,19 @@ type Thing = Clue | 'sled' | 'mailbox' | 'tree'
 const THINGS: Thing[] = [...CLUES, 'sled', 'mailbox', 'tree']
 const line = { stroke: '#4b2f1f', strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 
-export default function Chapter1({ onExit }: ChapterProps) {
+export default function Chapter1({ onExit, challenge }: ChapterProps) {
+  return challenge ? <Challenge onExit={onExit} /> : <Adventure onExit={onExit} />
+}
+
+/** Every piece of the letter is torn into four, and there is no story. */
+function Challenge({ onExit }: ChapterProps) {
+  const { completeChallenge } = useGame()
+  const [solved, setSolved] = useState(false)
+  if (!solved) return <TornLetter small onDone={() => { completeChallenge(1); setSolved(true) }} />
+  return <Success text="x1end" button="back" onExit={onExit} />
+}
+
+function Adventure({ onExit }: ChapterProps) {
   const { complete } = useGame()
   const [step, setStep] = useState<'story' | 'clues' | 'letter' | 'end'>('story')
   if (step === 'story') return <Story beats={STORY} onDone={() => setStep('clues')} />
@@ -111,13 +124,13 @@ function Porch({ onDone }: { onDone: () => void }) {
   )
 }
 
-const COLS = 2
-const ROWS = 3
 const START = [3, 0, 5, 4, 1, 2]
 
-function TornLetter({ onDone }: { onDone: () => void }) {
+function TornLetter({ small = false, onDone }: { small?: boolean; onDone: () => void }) {
+  const cols = small ? 4 : 2
+  const rows = small ? 6 : 3
   const { t, play } = useGame()
-  const [order, setOrder] = useState(START)
+  const [order, setOrder] = useState(() => (small ? shuffled(cols * rows) : START))
   const [picked, setPicked] = useState<number | null>(null)
   const solved = order.every((piece, place) => piece === place)
 
@@ -136,21 +149,35 @@ function TornLetter({ onDone }: { onDone: () => void }) {
   return (
     <main className="chapter">
       <div className="stage stage-table">
-        <div className={`letter-board${solved ? ' solved' : ''}`}>
+        <div className={`letter-board${small ? ' small' : ''}${solved ? ' solved' : ''}`}>
           {order.map((piece, place) => (
             <button key={piece} className={`letter-piece${picked === place ? ' picked' : ''}`} onClick={() => tap(place)} disabled={solved} aria-label={t('piece', { n: piece + 1 })} aria-pressed={picked === place}>
               <span className="letter-window" aria-hidden="true">
-                <span className="letter" style={{ left: `${-(piece % COLS) * 100}%`, top: `${-Math.floor(piece / COLS) * 100}%`, width: `${COLS * 100}%`, height: `${ROWS * 100}%` }}><Letter /></span>
+                <span className="letter" style={{ left: `${-(piece % cols) * 100}%`, top: `${-Math.floor(piece / cols) * 100}%`, width: `${cols * 100}%`, height: `${rows * 100}%` }}>{small && <PawMarks />}<Letter /></span>
               </span>
             </button>
           ))}
         </div>
       </div>
       <div className="panel">
-        <p aria-live="polite">{t(solved ? 'c1solved' : 'c1puzzle')}</p>
+        <p aria-live="polite">{t(solved ? 'c1solved' : small ? 'x1' : 'c1puzzle')}</p>
         {solved && <button className="button" onClick={onDone}>{t('next')}</button>}
       </div>
     </main>
+  )
+}
+
+/** A border and a paw print on each of the 24 pieces, so that no two of them look the same, not even the empty ones. */
+function PawMarks() {
+  return (
+    <svg className="letter-marks" viewBox="0 0 400 480" preserveAspectRatio="none">
+      <rect x="9" y="9" width="382" height="462" rx="10" fill="none" stroke="#e2574f" strokeWidth="4" />
+      <g fill="#e9c795">
+        {Array.from({ length: 24 }, (_, i) => (
+          <g key={i} transform={`translate(${(i % 4) * 100 + 28 + ((i * 37) % 45)} ${Math.floor(i / 4) * 80 + 26 + ((i * 23) % 29)}) rotate(${(i * 67) % 360}) scale(1.7) translate(-10 -10)`}><PawShape /></g>
+        ))}
+      </g>
+    </svg>
   )
 }
 

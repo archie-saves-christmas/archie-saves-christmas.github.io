@@ -57,6 +57,12 @@ export const en = {
   letterPs: 'PS: There will be snacks.',
   c1end: 'Archie accepts the mission. He would like it on record that he did so before he read the part about the snacks.',
   c1tease: 'The star that belongs on top of the tree has vanished into the forest. It is dark in there. Does anybody have a lantern?',
+  challenge: 'Challenge',
+  mastered: 'Mastered',
+  challengeStart: 'Start the challenge',
+  storyAgain: 'Play the story again',
+  x1: 'The letter again, but now in 24 pieces. Archie has walked all over it. Tap two pieces to swap them.',
+  x1end: 'Twenty-four pieces, and not a single one was eaten. Archie would like that to be written down somewhere. You are a [[genius|moomin genius]]!',
 
   c2s1: 'No star, no Christmas. The trail leads into the forest, and the forest is very dark. Archie is not afraid. He just prefers to walk exactly between your feet.',
   c2s2: 'You bring the [[lantern|moomin light]]. Archie brings the nose. Together you are practically a professional [[team|moomin team]].',
