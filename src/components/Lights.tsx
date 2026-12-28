@@ -4,7 +4,6 @@ import { ArchieFigure } from '../art/Archie'
 import { RoomTable, RoomTree, RoomWall } from '../art/Room'
 import { STAR_PATH } from '../art/shapes'
 import { FanScarf } from '../art/Team'
-import { readIcing } from '../lib/icing'
 import { Spot } from './Spot'
 
 const LIGHTS = ['star', 'garland', 'candle', 'window'] as const
@@ -13,9 +12,8 @@ const NAMES = { star: 'lightStar', garland: 'lightTree', candle: 'lightCandle', 
 
 /** The room at night. In chapter 6 she taps everything that should shine; in chapter 7 (with `party`) it is the celebration after the match. */
 export function Lights({ party = false, onDone }: { party?: boolean; onDone: () => void }) {
-  const { t, note, play, save } = useGame()
+  const { t, note, play } = useGame()
   const [lit, setLit] = useState<Light[]>(party ? [...LIGHTS] : [])
-  const icing = readIcing(save.chapterProgress[4])
   const ready = lit.length === LIGHTS.length
   const light = (item: Light) => {
     if (lit.includes(item)) return
@@ -45,7 +43,7 @@ export function Lights({ party = false, onDone }: { party?: boolean; onDone: () 
           </Spot>
           <Spot x={318} y={208} r={60} {...spot('candle')}>
             {on('candle') && <circle cx="37" cy="-46" r="46" fill="url(#shine)" />}
-            <RoomTable has={() => true} icing={icing} />
+            <RoomTable has={() => true} />
             {!on('candle') && <path d="M37-59Q49-46 37-37Q25-46 37-59Z" fill="#5a2f3d" stroke="#5a2f3d" strokeWidth="4" />}
           </Spot>
           <g transform="translate(192 268) scale(.5)" pointerEvents="none">

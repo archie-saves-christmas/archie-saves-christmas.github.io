@@ -32,14 +32,14 @@ export function RoomTree({ has }: { has: (item: Placed) => boolean }) {
   )
 }
 
-export function RoomTable({ has, icing }: { has: (item: Placed) => boolean; icing: number[] }) {
+export function RoomTable({ has }: { has: (item: Placed) => boolean }) {
   return (
     <g>
       <path d="M-52 10V74M52 10V74" stroke="#8a5530" strokeWidth="10" strokeLinecap="round" />
       <path d="M-68-4H68L62 36Q46 26 31 36Q15 26 0 36Q-15 26-31 36Q-46 26-62 36Z" fill="#fffaf0" {...line} />
       <path d="M-62 20Q-46 12-31 20Q-15 12 0 20Q15 12 31 20Q46 12 62 20" fill="none" stroke="#c9342f" strokeWidth="3" />
       {has('teapot') && <g transform="translate(-40 -34) scale(.9)">{ITEMS.teapot}</g>}
-      {has('gingerbread') && <g transform="translate(6 -22) scale(.62)"><Gingerbread icing={icing} /></g>}
+      {has('gingerbread') && <g transform="translate(6 -22) scale(.62)"><Gingerbread /></g>}
       {has('candle') && <g transform="translate(46 -28) scale(.8)">{ITEMS.candle}</g>}
     </g>
   )

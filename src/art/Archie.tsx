@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { furPath } from './fur'
 import './art.css'
 
-export type ArchiePose = 'sit' | 'stand' | 'run' | 'sniff' | 'sleep' | 'celebrate' | 'curious' | 'petted' | 'discover'
-type Eyes = 'open' | 'happy' | 'closed' | 'wide'
-type Mouth = 'calm' | 'smile'
+export type ArchiePose = 'sit' | 'stand' | 'run' | 'sniff' | 'sleep' | 'celebrate' | 'curious' | 'petted' | 'discover' | 'sad'
+type Eyes = 'open' | 'happy' | 'closed' | 'wide' | 'sad'
+type Mouth = 'calm' | 'smile' | 'sad'
 
 const C = {
   line: '#4b2f1f',
@@ -52,12 +52,13 @@ function Ear({ side }: { side: 'left' | 'right' }) {
 function Eye({ x, eyes }: { x: number; eyes: Eyes }) {
   if (eyes === 'happy') return <path d={`M${x - 15} 0Q${x} -20 ${x + 15} 0`} fill="none" {...outline} strokeWidth={6} />
   if (eyes === 'closed') return <path d={`M${x - 15} -6Q${x} 8 ${x + 15} -6`} fill="none" {...outline} strokeWidth={6} />
-  const r = eyes === 'wide' ? 18 : 15
+  const r = eyes === 'wide' ? 18 : eyes === 'sad' ? 20 : 15
   return (
     <g className="eye">
       <circle cx={x} cy={-5} r={r} fill={C.black} />
       <circle cx={x + 5} cy={-11} r={r * 0.34} fill="#fff" />
       <circle cx={x - 5} cy={1} r={r * 0.16} fill="#fff" opacity=".8" />
+      {eyes === 'sad' && <path d={`M${x - 13} 7Q${x} 17 ${x + 13} 7Q${x} 11 ${x - 13} 7Z`} fill="#a9d6ee" />}
     </g>
   )
 }
@@ -78,13 +79,19 @@ export function ArchieHead({ eyes = 'open', mouth = 'calm', hat = false }: { eye
       <path d="M0 24Q-14 0-26-8M0 24Q14 0 26-8M-30 34Q-52 48-58 70M30 34Q52 48 58 70M-74 10Q-80 40-72 66M74 10Q80 40 72 66" fill="none" stroke={C.cream} strokeWidth="5" strokeLinecap="round" />
       <Eye x={-37} eyes={eyes} />
       <Eye x={37} eyes={eyes} />
+      {eyes === 'sad' && (
+        <g>
+          <path d="M-64-26Q-44-34-22-46M64-26Q44-34 22-46" fill="none" {...outline} strokeWidth={7} />
+          {[-46, 46].map((x) => <path key={x} className="tear" d={`M${x} 16Q${x + 10} 32 ${x} 36Q${x - 10} 32 ${x} 16Z`} fill="#8fcdf0" {...outline} strokeWidth={2.5} />)}
+        </g>
+      )}
       {mouth === 'smile' && (
         <g>
           <path d="M-25 57Q0 66 25 57Q22 82 0 83Q-22 82-25 57Z" fill="#6d2a2a" {...outline} />
           <path className="tongue" d="M-14 66Q0 62 14 66Q17 95 0 96Q-17 95-14 66Z" fill="#ef7f91" {...outline} strokeWidth={2.5} />
         </g>
       )}
-      <path d={mouth === 'smile' ? 'M0 44V56M-28 55Q-12 66 0 56Q12 66 28 55' : 'M0 44V58M-20 64Q-6 66 0 58Q6 66 20 64'} fill="none" {...outline} />
+      <path d={mouth === 'smile' ? 'M0 44V56M-28 55Q-12 66 0 56Q12 66 28 55' : mouth === 'sad' ? 'M0 44V56M-24 74Q-14 58 0 58Q14 58 24 74' : 'M0 44V58M-20 64Q-6 66 0 58Q6 66 20 64'} fill="none" {...outline} />
       <path d="M-20 28Q-19 15 0 15Q19 15 20 28Q18 45 0 47Q-18 45-20 28Z" fill={C.black} />
       <ellipse cx="-6" cy="22" rx="7" ry="3.5" fill="#fff" opacity=".55" />
       {hat && <SantaHat />}
@@ -173,6 +180,7 @@ const LOOK: Record<ArchiePose, { eyes: Eyes; mouth: Mouth; head: string }> = {
   curious: { eyes: 'wide', mouth: 'calm', head: 'translate(0 -128)' },
   petted: { eyes: 'happy', mouth: 'smile', head: 'translate(0 -128)' },
   discover: { eyes: 'wide', mouth: 'smile', head: 'translate(0 -128)' },
+  sad: { eyes: 'sad', mouth: 'sad', head: 'translate(0 -112)' },
   stand: { eyes: 'open', mouth: 'smile', head: 'translate(96 -72) scale(.88)' },
   run: { eyes: 'open', mouth: 'smile', head: 'translate(100 -70) scale(.88)' },
   sniff: { eyes: 'open', mouth: 'calm', head: 'translate(126 18) rotate(10) scale(.86)' },

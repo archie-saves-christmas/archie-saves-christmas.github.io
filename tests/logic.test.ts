@@ -8,7 +8,7 @@ import { translate } from '../src/i18n/translate'
 import { formatUnlockDate, isAvailable, nextUnlock, unlockTime } from '../src/lib/dateLogic'
 import { emptySave, loadSave, parseSave, STORAGE_KEY, writeSave } from '../src/lib/storage'
 import { find, PONDS, slide, STEP, type Cell, type Direction } from '../src/lib/ice'
-import { readIcing } from '../src/lib/icing'
+import { fillTubes, HEIGHT, isDeadEnd, isFull, isSorted, isStuck, movable, pour, SIMPLE, solve, TRICKY } from '../src/lib/tubes'
 import { isMended, tangledStart, turnPiece } from '../src/lib/star'
 import { advance, EASY, HARD, JUMP, layCourse, leap, startRun, toLane, type Course, type Level, type Run } from '../src/lib/run'
 import { shuffled } from '../src/lib/shuffle'
@@ -217,10 +217,51 @@ describe('way home', () => {
   })
 })
 
-describe('gingerbread', () => {
-  it('reads the icing back and ignores nonsense', () => {
-    expect(readIcing(['0:3', '2:5', 'x', '1:99'])).toEqual([3, undefined, 5])
-    expect(readIcing(undefined)).toEqual([])
+describe('sugar balls', () => {
+  it.each([['simple', SIMPLE], ['tricky', TRICKY]] as const)('%s tubes can always be sorted', (_, level) => {
+    for (let i = 0; i < 100; i++) {
+      const start = fillTubes(level)
+      expect(start).toHaveLength(level.colours + level.empty)
+      expect(start.flat().sort()).toEqual(Array.from({ length: level.colours * HEIGHT }, (_, n) => Math.floor(n / HEIGHT)))
+      expect(start.some(isFull) || isSorted(start) || isStuck(start)).toBe(false)
+      const way = solve(start)!
+      expect(way.length).toBeGreaterThanOrEqual(level.moves)
+      const end = way.reduce((tubes, [from, to]) => {
+        expect(movable(tubes, from, to)).toBeGreaterThan(0)
+        return pour(tubes, from, to)
+      }, start)
+      expect(isSorted(end)).toBe(true)
+    }
+  })
+  it('only puts balls onto their own colour or into an empty tube, as far as there is room', () => {
+    const tubes = [[1, 0, 0], [2, 0, 0], [1], [], [0, 2, 1, 1]]
+    expect(pour(tubes, 0, 1)).toEqual([[1, 0], [2, 0, 0, 0], [1], [], [0, 2, 1, 1]])
+    expect(pour(tubes, 0, 3)).toEqual([[1], [2, 0, 0], [1], [0, 0], [0, 2, 1, 1]])
+    expect(pour(tubes, 4, 2)).toEqual([[1, 0, 0], [2, 0, 0], [1, 1, 1], [], [0, 2]])
+    for (const [from, to] of [[0, 2], [0, 0], [3, 0], [2, 4]]) expect(pour(tubes, from, to)).toBe(tubes)
+  })
+  it('notices when nothing fits any more', () => {
+    expect(isStuck([[0, 1, 0, 1], [1, 0, 1, 0]])).toBe(true)
+    expect(isStuck([[0, 0, 0, 0], [1, 1, 1, 1], []])).toBe(false)
+    expect(solve([[0, 1, 0, 1], [1, 0, 1, 0]])).toBeNull()
+  })
+  it('knows a dead end, even if balls can still be moved', () => {
+    expect(isDeadEnd([[0, 1, 0, 1], [1, 0, 1, 0]])).toBe(true)
+    const moving = [[0, 1, 0, 0], [2, 1, 2, 2], [1, 1, 0], [2]]
+    expect(isStuck(moving)).toBe(false)
+    expect(isDeadEnd(moving)).toBe(true)
+    expect(isDeadEnd([[0, 0, 0, 0], [1, 1, 1, 1], []])).toBe(false)
+  })
+  it('has no dead ends in the story, whatever she does', () => {
+    for (let game = 0; game < 100; game++) {
+      let tubes = fillTubes(SIMPLE)
+      for (let n = 0; n < 40 && !isSorted(tubes); n++) {
+        const moves = tubes.flatMap((_, from) => tubes.map((_, to) => [from, to])).filter(([from, to]) => movable(tubes, from, to))
+        const [from, to] = moves[Math.floor(Math.random() * moves.length)]
+        tubes = pour(tubes, from, to)
+        expect(isDeadEnd(tubes)).toBe(false)
+      }
+    }
   })
 })
 

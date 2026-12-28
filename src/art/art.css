@@ -1,5 +1,5 @@
 /* Only on animated groups: transform-box would also move groups placed with a transform attribute. */
-.tail, .ear, .eye, .head, .leg, .whole, .breath, .zzz text, .hand, .heart, .ref-body, .ref-arm, .ref-head { transform-box: fill-box; }
+.tail, .ear, .eye, .head, .leg, .whole, .breath, .zzz text, .tear, .hand, .heart, .ref-body, .ref-arm, .ref-head { transform-box: fill-box; }
 
 .archie .tail { transform-origin: 40% 95%; animation: wag 1.6s ease-in-out infinite; }
 .archie .ear { transform-origin: 50% 100%; }
@@ -18,6 +18,11 @@
 .archie-discover .whole { animation: hop .7s ease-in-out 3; }
 .archie-petted .tail, .archie-discover .tail { animation-duration: .5s; }
 .archie-petted .head { animation: lean 1.5s ease-in-out infinite; }
+.archie-sad .tail { animation: none; transform: rotate(-24deg); }
+.archie-sad .ear { animation: none; transform: rotate(-62deg); }
+.archie-sad .head { animation: sigh 3.4s ease-in-out infinite; }
+.archie-sad .tear { animation: tear 2.2s ease-in infinite; }
+.archie-sad .tear + .tear { animation-delay: 1.1s; }
 .archie-sniff .head { animation: sniff .5s ease-in-out infinite; }
 .archie-run .whole { animation: hop .36s ease-in-out infinite; }
 .archie-run .leg-a { animation: stride .36s ease-in-out infinite alternate; }
@@ -54,6 +59,8 @@
 @keyframes tilt { 0%, 20%, 100% { transform: none; } 40%, 80% { transform: rotate(13deg); } }
 @keyframes hop { 50% { transform: translateY(-16px); } }
 @keyframes lean { 50% { transform: rotate(3deg) translateY(4px); } }
+@keyframes sigh { 50% { transform: translateY(7px) rotate(-3deg); } }
+@keyframes tear { 0% { opacity: 0; transform: scale(.4); } 25%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(46px); } }
 @keyframes sniff { 50% { transform: translate(3px, 5px); } }
 @keyframes trot { from { transform: translateY(-20px); } to { transform: translateY(6px); } }
 @keyframes stride { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }

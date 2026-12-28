@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useGame } from '../app/game'
-import { ArchieFigure } from '../art/Archie'
+import { ArchieFigure, type ArchiePose } from '../art/Archie'
 import { Petting } from '../art/Petting'
-import { Falcon, FanScarf, KhimikGoalie, KhimikJersey, KhimikShooter, SausageJersey, SofaJersey, SokolJersey } from '../art/Team'
+import { Ice, Puck, Stick } from '../art/Rink'
+import { Falcon, FanScarf, KhimikGoalie, KhimikJersey, KhimikShooter, NorilskJersey, RubinJersey, SokolGoalie, SokolJersey } from '../art/Team'
+import { Score } from '../components/Score'
 import { Spot } from '../components/Spot'
 import type { TextKey } from '../i18n/en'
 import { goalieAt, isSaved, SHOOTERS, shotTime, TARGETS, winner } from '../lib/hockey'
@@ -14,6 +16,8 @@ const PAUSE = 3000
 // Khimik's shooter stands ready for a moment before he shoots.
 const WIND_UP = 700
 const SPOT = [200, 322] as const
+// The backs of Khimik's shooters, one after the other.
+const NUMBERS = [17, 71, 9, 44, 23, 91, 8, 27]
 
 /** The last game: pick a team (only one is allowed), then a shootout against Khimik. Only a win leads on. */
 export function Hockey({ onWon }: { onWon: () => void }) {
@@ -26,10 +30,10 @@ function PickTeam({ onPicked }: { onPicked: () => void }) {
   const [team, setTeam] = useState<number | null>(null)
   const [stroked, setStroked] = useState(false)
   const teams: { name: string; picture: ReactNode }[] = [
-    { name: t('hSofa'), picture: <SofaJersey /> },
+    { name: t('hRubin'), picture: <RubinJersey /> },
     { name: t('hKhimik'), picture: <KhimikJersey /> },
     { name: t('hSokolName'), picture: <SokolJersey /> },
-    { name: t('hSausage'), picture: <SausageJersey /> },
+    { name: t('hNorilsk'), picture: <NorilskJersey /> },
   ]
   if (team === 2 && !stroked) return (
     <main className="chapter">
@@ -77,7 +81,7 @@ function Match({ onWon }: { onWon: () => void }) {
   const [losses, setLosses] = useState(0)
   const [text, setText] = useState<TextKey>('hAim')
   const [goalie, setGoalie] = useState(200)
-  const [archie, setArchie] = useState(1)
+  const [sokolGoalie, setSokolGoalie] = useState(1)
   const [puck, setPuck] = useState<{ x: number; y: number }>(START)
   const clock = useRef(0)
   const target = useRef(1)
@@ -137,7 +141,7 @@ function Match({ onWon }: { onWon: () => void }) {
       }
       target.current = Math.floor(Math.random() * 3)
       keeper.current = 1
-      setArchie(1)
+      setSokolGoalie(1)
       setText('hSave')
       setPhase('incoming')
     }, PAUSE)
@@ -151,7 +155,7 @@ function Match({ onWon }: { onWon: () => void }) {
       setPhase('shot')
     } else if (phase === 'incoming') {
       keeper.current = index
-      setArchie(index)
+      setSokolGoalie(index)
     }
   }
   const again = () => {
@@ -162,27 +166,21 @@ function Match({ onWon }: { onWon: () => void }) {
     setPhase('aim')
   }
 
-  // Archie's goal stays in the picture until the next Sokol shot, also after the last one.
+  // Sokol's goal stays in the picture until the next Sokol shot, also after the last one.
   const defending = phase === 'incoming' || phase === 'answered' || (phase === 'over' && shots.khimik.length === shots.sokol.length)
   const level = phase === 'answered' && shots.khimik.length >= SHOOTERS
   const after = phase === 'scored' ? t('hNext') : level ? t('hExtra') : phase === 'answered' ? t('hYou') : ''
+  // Archie watches from the side and lives through every shot.
+  const cheer: ArchiePose = text === 'hWon' || text === 'hGoal' || text === 'hHeld' ? 'petted' : text === 'hLost' ? 'sad' : defending ? 'curious' : 'sit'
   const names = ['left', 'hMiddle', 'right'] as const
   return (
     <main className="chapter">
       <div className="stage stage-rink">
         <svg viewBox="0 0 400 360" className="scene rink">
-          <rect width="400" height="360" fill="#d6ebf5" />
-          <g fill="#8d97b8">{Array.from({ length: 14 }, (_, i) => <circle key={i} cx={14 + i * 29} cy={i % 2 ? 22 : 30} r="13" fill={['#7d6ba0', '#c9605a', '#4f7fb5', '#d9a24a'][i % 4]} />)}</g>
-          <rect y="38" width="400" height="26" fill="#fff" stroke="#4b2f1f" strokeWidth="3" />
-          <rect y="56" width="400" height="8" fill="#f6c344" />
-          <path d="M0 196H400" stroke="#d2322d" strokeWidth="4" />
-          <path d="M96 198Q110 250 200 250T304 198Z" fill="#a9d6ee" stroke="#d2322d" strokeWidth="3" />
-          <path d="M96 76H304V196H96Z" fill="#f6fbfe" />
-          <path d={`M${Array.from({ length: 12 }, (_, i) => `${112 + i * 16} 76V196`).join('M')}M96 92H304M96 108H304M96 124H304M96 140H304M96 156H304M96 172H304`} stroke="#b9cfdc" strokeWidth="1.5" />
-          <path d="M94 198V74H306V198" fill="none" stroke="#d2322d" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+          <Ice />
 
           {defending
-            ? <g className="keeper" style={{ transform: `translateX(${TARGETS[archie]}px)` }} pointerEvents="none"><g transform="translate(0 168) scale(.33)"><ArchieFigure pose={phase === 'incoming' ? 'discover' : shots.khimik.at(-1) ? 'curious' : 'petted'} /><FanScarf /></g></g>
+            ? <g className="keeper" style={{ transform: `translateX(${TARGETS[sokolGoalie]}px)` }} pointerEvents="none"><g transform="translate(0 200) scale(.72)"><SokolGoalie /></g></g>
             : <g transform={`translate(${goalie} 200) scale(.72)`} pointerEvents="none"><KhimikGoalie /></g>}
 
           {(phase === 'aim' || phase === 'shot' || phase === 'incoming') && TARGETS.map((x, i) => (
@@ -191,17 +189,12 @@ function Match({ onWon }: { onWon: () => void }) {
             </Spot>
           ))}
 
-          {defending
-            ? <g transform="translate(140 352) scale(.95)" pointerEvents="none"><KhimikShooter /></g>
-            : <g transform="translate(66 306) scale(.4)" pointerEvents="none"><ArchieFigure pose={text === 'hWon' || text === 'hGoal' ? 'petted' : 'sit'} /><FanScarf /></g>}
-          {!defending && <g pointerEvents="none"><path d="M306 356L238 332H214" fill="none" stroke="#4b2f1f" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" /><path d="M306 356L238 332H214" fill="none" stroke="#e6cf9f" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" /></g>}
-          <g transform={`translate(${puck.x} ${puck.y}) scale(${0.6 + (puck.y / SPOT[1]) * 0.5})`} pointerEvents="none"><path d="M-15-3V4Q-15 11 0 11T15 4V-3Z" fill="#17151b" /><ellipse cy="-3" rx="15" ry="7" fill="#3b3743" stroke="#17151b" strokeWidth="2" /></g>
+          {defending && <g transform="translate(140 352) scale(.95)" pointerEvents="none"><KhimikShooter number={NUMBERS[(shots.khimik.length - (phase === 'incoming' ? 0 : 1)) % NUMBERS.length]} /></g>}
+          <g transform={`translate(${defending ? 338 : 66} 306) scale(.4)`} pointerEvents="none"><ArchieFigure pose={cheer} /><FanScarf /></g>
+          {!defending && <Stick />}
+          <g transform={`translate(${puck.x} ${puck.y}) scale(${0.6 + (puck.y / SPOT[1]) * 0.5})`} pointerEvents="none"><Puck /></g>
         </svg>
-        <div className="score" role="status" aria-label={`${t('hSokol')} ${count(shots.sokol)} : ${count(shots.khimik)} ${t('hKhimik')}`}>
-          <Tally name={t('hSokol')} shots={shots.sokol} />
-          <b>{count(shots.sokol)} : {count(shots.khimik)}</b>
-          <Tally name={t('hKhimik')} shots={shots.khimik} />
-        </div>
+        <Score {...shots} />
       </div>
       <div className="panel">
         <p aria-live="polite">{t(text)} {after}</p>
@@ -210,12 +203,4 @@ function Match({ onWon }: { onWon: () => void }) {
       </div>
     </main>
   )
-}
-
-const count = (shots: boolean[]) => shots.filter(Boolean).length
-
-/** A dot for each shooter: yellow for a goal, red for a miss. After five shooters each it shows the last five. */
-function Tally({ name, shots }: { name: string; shots: boolean[] }) {
-  const last = shots.slice(-SHOOTERS)
-  return <span>{name}<i aria-hidden="true">{Array.from({ length: SHOOTERS }, (_, i) => <i key={i} className={last[i] === undefined ? '' : last[i] ? 'goal' : 'miss'} />)}</i></span>
 }

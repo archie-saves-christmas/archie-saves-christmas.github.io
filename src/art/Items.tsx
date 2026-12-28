@@ -3,16 +3,16 @@ import { STAR_PATH } from './shapes'
 
 const line = { stroke: '#4b2f1f', strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 
-/** Colours of the icing on the gingerbread. Index 0 is plain white. */
-export const ICING = ['#fffaf0', '#e2574f', '#f6c344', '#5aa886', '#6fa8dc', '#f3a6c0']
-export const ICING_DOTS = [[0, -13], [-17, -17], [17, -17], [-26, -2], [26, -2], [-14, 12], [14, 12], [0, 23]] as const
+/** Colours of the sugar balls in chapter 4. The gingerbread only gets the first three: white, red and blue. */
+export const SUGAR = ['#fffaf0', '#d93a34', '#2f62c9', '#f6c344', '#3f9a63', '#f39ac0', '#8a56b8', '#ef8a32', '#6b3f2a']
+const DECORATION = [[0, -13, 0], [-17, -17, 1], [17, -17, 1], [-26, -2, 2], [26, -2, 2], [-14, 12, 0], [14, 12, 0], [0, 23, 1]] as const
 
-export function Gingerbread({ icing = [] }: { icing?: number[] }) {
+export function Gingerbread() {
   return (
     <g>
       <path d="M0 38C-58 2-38-46 0-21C38-46 58 2 0 38Z" fill="#b8743d" {...line} />
       <path d="M0 31C-47 1-31-38 0-15C31-38 47 1 0 31Z" fill="none" stroke="#fffaf0" strokeWidth="2.5" strokeLinecap="round" />
-      {ICING_DOTS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4.6" fill={ICING[icing[i] ?? 0]} stroke="#8a5530" strokeWidth="1.2" />)}
+      {DECORATION.map(([x, y, colour], i) => <circle key={i} cx={x} cy={y} r="4.6" fill={SUGAR[colour]} stroke="#8a5530" strokeWidth="1.2" />)}
     </g>
   )
 }

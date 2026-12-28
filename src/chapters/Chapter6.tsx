@@ -8,7 +8,6 @@ import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
-import { readIcing } from '../lib/icing'
 
 const STORY: Beat[] = [
   { place: 'home', pose: 'sit', text: 'c6s1' },
@@ -33,7 +32,6 @@ export default function Chapter6({ onExit }: ChapterProps) {
 function Sorting({ onDone }: { onDone: () => void }) {
   const { t, play, save, addProgress } = useGame()
   const [text, setText] = useState<TextKey>('c6play')
-  const icing = readIcing(save.chapterProgress[4])
   const has = (item: Placed) => Boolean(save.chapterProgress[6]?.includes(item))
   const current = THINGS.find(([item]) => !has(item))
   const placed = THINGS.filter(([item]) => has(item)).length
@@ -57,14 +55,14 @@ function Sorting({ onDone }: { onDone: () => void }) {
         <svg viewBox="0 0 400 330" className="scene">
           <RoomWall />
           <Spot x={84} y={148} r={72} label={t('c6tree')} onPick={() => put('tree')}><RoomTree has={has} /></Spot>
-          <Spot x={308} y={206} r={70} label={t('c6table')} onPick={() => put('table')}><RoomTable has={has} icing={icing} /></Spot>
+          <Spot x={308} y={206} r={70} label={t('c6table')} onPick={() => put('table')}><RoomTable has={has} /></Spot>
           <Spot x={178} y={278} r={58} label={t('c6basket')} onPick={() => put('basket')}><RoomBasket has={has} /></Spot>
         </svg>
       </div>
       <div className="panel">
         {current && (
           <div className="current" key={current[0]}>
-            {current[0] === 'gingerbread' ? <svg viewBox="-46 -46 92 92" aria-hidden="true"><Gingerbread icing={icing} /></svg> : <ItemPicture item={current[0]} />}
+            {current[0] === 'gingerbread' ? <svg viewBox="-46 -46 92 92" aria-hidden="true"><Gingerbread /></svg> : <ItemPicture item={current[0]} />}
             <strong>{t('c6item', { item: t(`c6${current[0]}`) })}</strong>
           </div>
         )}

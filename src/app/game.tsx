@@ -37,9 +37,9 @@ function useGameState() {
       setLanguage: (value: Language) => setSave((s) => ({ ...s, settings: { ...s.settings, language: value } })),
       setSound: (value: boolean) => setSave((s) => ({ ...s, settings: { ...s.settings, soundEnabled: value } })),
       revealLocked: (chapter: ChapterId) => setSave((s) => ({ ...s, revealedLockedChapters: include(s.revealedLockedChapters, chapter) })),
-      /** Marks a chapter as done. Its progress is cleared, so that it can be played again, except for what should be kept. */
-      complete: (chapter: ChapterId, keep: string[] = []) =>
-        setSave((s) => ({ ...s, completedChapters: include(s.completedChapters, chapter), chapterProgress: { ...s.chapterProgress, [chapter]: keep } })),
+      /** Marks a chapter as done. Its progress is cleared, so that it can be played again. */
+      complete: (chapter: ChapterId) =>
+        setSave((s) => ({ ...s, completedChapters: include(s.completedChapters, chapter), chapterProgress: { ...s.chapterProgress, [chapter]: [] } })),
       completeChallenge: (chapter: ChapterId) => setSave((s) => ({ ...s, completedChallenges: include(s.completedChallenges, chapter) })),
       addProgress: (chapter: ChapterId, item: string) =>
         setSave((s) => ({ ...s, chapterProgress: { ...s.chapterProgress, [chapter]: include(s.chapterProgress[chapter] ?? [], item) } })),

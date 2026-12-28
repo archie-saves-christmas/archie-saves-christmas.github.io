@@ -2,11 +2,12 @@ import { useState } from 'react'
 import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { ArchieFigure } from '../art/Archie'
-import { Gingerbread, ICING, ICING_DOTS, ItemPicture } from '../art/Items'
-import { Spot } from '../components/Spot'
+import { Gingerbread, ItemPicture } from '../art/Items'
+import { Tiles } from '../art/Kitchen'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
+import { BallSort } from './BallSort'
 
 const STORY: Beat[] = [
   { place: 'home', pose: 'curious', text: 'c4s1' },
@@ -17,13 +18,26 @@ type Ingredient = keyof typeof RECIPE
 const SHELF = ['honey', 'onionName', 'flour', 'spice', 'egg', 'butter'] as const
 const NAMES: Ingredient[] = ['flour', 'honey', 'egg', 'spice', 'butter']
 
-export default function Chapter4({ onExit }: ChapterProps) {
+export default function Chapter4({ onExit, challenge }: ChapterProps) {
+  return challenge ? <Challenge onExit={onExit} /> : <Adventure onExit={onExit} />
+}
+
+/** Only the sorting, with many more colours. */
+function Challenge({ onExit }: ChapterProps) {
+  const { completeChallenge } = useGame()
+  const [step, setStep] = useState<'sort' | 'cake' | 'end'>('sort')
+  if (step === 'sort') return <BallSort hard onDone={() => { completeChallenge(4); setStep('cake') }} />
+  if (step === 'cake') return <Cake onDone={() => setStep('end')} />
+  return <Success text="x4end" button="back" onExit={onExit} />
+}
+
+function Adventure({ onExit }: ChapterProps) {
   const { complete } = useGame()
-  const [step, setStep] = useState<'story' | 'dough' | 'icing' | 'end'>('story')
+  const [step, setStep] = useState<'story' | 'dough' | 'sort' | 'cake' | 'end'>('story')
   if (step === 'story') return <Story beats={STORY} onDone={() => setStep('dough')} />
-  if (step === 'dough') return <Dough onDone={() => setStep('icing')} />
-  // The icing is kept, because the gingerbread comes back in chapters 6 and 7.
-  if (step === 'icing') return <Icing onDone={(icing) => { complete(4, icing.map((colour, dot) => `${dot}:${colour}`)); setStep('end') }} />
+  if (step === 'dough') return <Dough onDone={() => setStep('sort')} />
+  if (step === 'sort') return <BallSort onDone={() => { complete(4); setStep('cake') }} />
+  if (step === 'cake') return <Cake onDone={() => setStep('end')} />
   return <Success text="c4end" tease="c4tease" onExit={onExit} />
 }
 
@@ -63,9 +77,7 @@ function Dough({ onDone }: { onDone: () => void }) {
     <main className="chapter">
       <div className="stage stage-kitchen">
         <svg viewBox="0 0 400 210" className="scene" aria-hidden="true">
-          <rect width="400" height="210" fill="#cfe5d6" />
-          <g stroke="#bcd8c5" strokeWidth="3">{[40, 80, 120].map((y) => <path key={y} d={`M0 ${y}H400`} />)}{[50, 110, 170, 230, 290, 350].map((x) => <path key={x} d={`M${x} 0V150`} />)}</g>
-          <path d="M20 0Q40 26 60 0M90 0Q104 16 118 0" fill="#fff" />
+          <Tiles />
           <g transform="translate(300 134) scale(.46)"><ArchieFigure pose={text === 'c4theft' ? 'petted' : text === 'c4onion' ? 'curious' : ready ? 'discover' : 'sit'} /></g>
           <rect y="158" width="400" height="52" fill="#b9784a" /><path d="M0 158H400" stroke="#8a5530" strokeWidth="4" />
           <g transform="translate(130 118)">
@@ -94,25 +106,20 @@ function Dough({ onDone }: { onDone: () => void }) {
   )
 }
 
-function Icing({ onDone }: { onDone: (icing: number[]) => void }) {
-  const { t, play } = useGame()
-  const [icing, setIcing] = useState<number[]>(ICING_DOTS.map(() => 0))
-  const paint = (dot: number) => {
-    play('tap')
-    setIcing(icing.map((colour, i) => (i === dot ? (colour + 1) % ICING.length : colour)))
-  }
+/** The reward: the finished gingerbread, always in white, red and blue. */
+function Cake({ onDone }: { onDone: () => void }) {
+  const { t } = useGame()
   return (
     <main className="chapter">
       <div className="stage stage-table">
-        <svg viewBox="-54 -48 108 96" className="scene icing">
+        <svg viewBox="-54 -48 108 96" className="scene cake" role="img" aria-label={t('c4cake')}>
           <ellipse cy="2" rx="52" ry="45" fill="#fffaf0" stroke="#8fb4cd" strokeWidth="1.5" />
-          <Gingerbread icing={icing} />
-          {ICING_DOTS.map(([x, y], i) => <Spot key={i} x={x} y={y} r={7.6} label={t('look', { n: i + 1 })} onPick={() => paint(i)}>{null}</Spot>)}
+          <g className="served"><Gingerbread /></g>
         </svg>
       </div>
       <div className="panel">
-        <p>{t('c4decorate')}</p>
-        <button className="button" onClick={() => onDone(icing)}>{t('c4done')}</button>
+        <p>{t('c4cake')}</p>
+        <button className="button" onClick={onDone}>{t('next')}</button>
       </div>
     </main>
   )
