@@ -24,6 +24,7 @@ export const en = {
   refOk: 'Fair enough',
   goodBoy: 'Good boy, Archie[[|! Good moomin]]!',
   petLabel: 'Her left hand with the white watch strokes Archie, who is very happy',
+  petArchie: 'Stroke Archie',
   finish: 'See you [[tomorrow|tomoomin]]!',
   tomorrow: 'Tomorrow',
   notReady: 'This one is still being [[wrapped|moomined]]. Please look again a little later.',

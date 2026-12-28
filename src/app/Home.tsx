@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Archie } from '../art/Archie'
 import { CardPicture } from '../art/CardPicture'
+import { QuickPetting } from '../art/Petting'
 import { PawShape } from '../art/shapes'
 import { CHAPTERS, type ChapterId } from '../config/campaign'
 import type { TextKey } from '../i18n/en'
@@ -12,7 +14,7 @@ export function Home({ now, onOpen }: { now: number; onOpen: (chapter: ChapterId
     <main className="home">
       <header className="home-head">
         <h1>{t('title')}</h1>
-        <Archie className="home-archie" />
+        <HomeArchie />
         <div className="speech">
           <p className="speech-lead">{t('greeting')}</p>
           <p>{t('homeIntro')}</p>
@@ -37,6 +39,30 @@ export function Home({ now, onOpen }: { now: number; onOpen: (chapter: ChapterId
         })}
       </ol>
     </main>
+  )
+}
+
+// As long as the hand needs to reach in, stroke and leave (.reach in art.css).
+const PETTING = 4200
+
+/** Archie sits on the main screen and likes to be stroked. */
+function HomeArchie() {
+  const { t, play } = useGame()
+  const [petting, setPetting] = useState(false)
+  useEffect(() => {
+    if (!petting) return
+    const timer = window.setTimeout(() => setPetting(false), PETTING)
+    return () => window.clearTimeout(timer)
+  }, [petting])
+  const pet = () => {
+    if (petting) return
+    play('found')
+    setPetting(true)
+  }
+  return (
+    <button className="home-archie" aria-label={t('petArchie')} onClick={pet}>
+      <Archie pose={petting ? 'petted' : 'sit'}>{petting && <QuickPetting />}</Archie>
+    </button>
   )
 }
 

@@ -33,7 +33,8 @@ svg { display: block; }
 .home, .chapter { position: relative; }
 .home-head { display: grid; grid-template-columns: 42% 1fr; align-items: end; column-gap: 4px; margin-bottom: 18px; }
 .home-head h1 { grid-column: 1 / -1; color: #fff; font-size: clamp(2.2rem, 11.5vw, 3.4rem); text-align: center; }
-.home-archie { width: 100%; }
+.home-archie { width: 100%; padding: 0; border: 0; border-radius: 20px; background: none; }
+.home-archie svg { width: 100%; overflow: visible; }
 .speech { position: relative; align-self: center; padding: 12px 15px; border-radius: 18px; background: var(--paper); font-size: .95rem; line-height: 1.4; }
 .speech::before { content: ''; position: absolute; left: -11px; top: 45%; border: 8px solid transparent; border-right-color: var(--paper); border-left: 0; border-right-width: 13px; }
 .speech-lead { margin-bottom: 4px; font-family: var(--display); font-size: 1.2rem; line-height: 1.2; }

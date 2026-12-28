@@ -26,7 +26,8 @@
 .archie-celebrate .whole { animation: hop .6s ease-in-out infinite; }
 .archie-celebrate .tail { animation-duration: .3s; }
 
-.petting .hand { animation: stroke 1.5s ease-in-out infinite; }
+.hand { animation: stroke 1.5s ease-in-out infinite; }
+.reach { animation: reach 4.2s ease-in-out both; }
 .heart { transform-origin: center; animation: float 2.2s ease-out infinite; }
 
 .ref-body { transform-origin: 50% 100%; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
@@ -53,6 +54,7 @@
 @keyframes sniff { 50% { transform: translate(3px, 5px); } }
 @keyframes stride { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
 @keyframes stroke { 0%, 100% { transform: translate(-16px, -3px) rotate(-2deg); } 50% { transform: translate(20px, 4px) rotate(3deg); } }
+@keyframes reach { 0%, 100% { opacity: 0; transform: translateX(-380px); } 5%, 95% { opacity: 1; } 14%, 84% { transform: none; } }
 @keyframes float { 0% { opacity: 0; transform: translateY(16px) scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1.1); } }
 @keyframes pop { from { transform: translateY(120%); } to { transform: none; } }
 @keyframes forbid { 0%, 15% { transform: rotate(-125deg); } 35%, 60%, 80%, 100% { transform: rotate(17deg); } 50%, 70% { transform: rotate(9deg); } }

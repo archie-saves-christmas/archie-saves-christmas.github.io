@@ -22,6 +22,7 @@ export const de: Strings = {
   refOk: 'Na gut',
   goodBoy: 'Braver Junge, Archie!',
   petLabel: 'Ihre linke Hand mit der weißen Uhr streichelt den glücklichen Archie',
+  petArchie: 'Archie streicheln',
   finish: 'Bis morgen!',
   tomorrow: 'Morgen',
   notReady: 'Dieses Kapitel wird noch eingepackt. Schau bitte etwas später noch einmal vorbei.',

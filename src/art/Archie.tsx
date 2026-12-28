@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { furPath } from './fur'
 import './art.css'
 
@@ -201,11 +202,12 @@ export function ArchieFigure({ pose = 'sit', hat = false }: { pose?: ArchiePose;
   )
 }
 
-export function Archie({ pose = 'sit', hat = false, label = 'Archie', className }: { pose?: ArchiePose; hat?: boolean; label?: string; className?: string }) {
+export function Archie({ pose = 'sit', hat = false, label = 'Archie', className, children }: { pose?: ArchiePose; hat?: boolean; label?: string; className?: string; children?: ReactNode }) {
   return (
     <svg viewBox="-215 -290 460 430" role="img" aria-label={label} className={className}>
       <ellipse cx="0" cy="112" rx="130" ry="12" fill="#3b2a3f" opacity=".16" />
       <ArchieFigure pose={pose} hat={hat} />
+      {children}
     </svg>
   )
 }

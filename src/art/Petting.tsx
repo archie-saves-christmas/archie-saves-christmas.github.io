@@ -10,9 +10,11 @@ const line = { stroke: '#a8664e', strokeWidth: 3, strokeLinejoin: 'round' as con
  * Her left arm, reaching in from the left with the palm down. Seen from the front the thumb of a
  * left hand is then on the near (lower) side. Do not mirror this drawing: it would become a right hand.
  */
-export function LeftHand() {
+export function LeftHand({ longSleeve = false }: { longSleeve?: boolean }) {
+  // The arm turns around the start of the short sleeve, also when the sleeve is longer.
+  const start = longSleeve ? -3000 : -420
   return (
-    <g className="hand">
+    <g className="hand" style={{ transformOrigin: `${-420 - start}px 0` }}>
       <path d="M-290-44L-130-38Q-96-36-72-40Q-30-46 0-34L62-14Q74-8 69 1Q64 8 52 4L20-2Q56 8 72 20Q82 30 73 37Q65 42 54 34L16 16Q46 32 56 45Q62 56 52 60Q44 62 35 53L4 32Q24 48 28 58Q30 68 20 69Q12 68 6 60Q-16 38-40 32Q-84 24-130 28L-290 34Z" fill={skin} {...line} />
       <path d="M-290 14L-130 12Q-84 10-40 20Q-14 30 6 58Q-16 38-40 32Q-84 24-130 28L-290 34Z" fill={shade} opacity=".6" />
       <path d="M-62 18Q-34 22-14 44Q0 60-4 72Q-10 82-22 74Q-38 52-62 44Z" fill={skin} {...line} />
@@ -34,7 +36,7 @@ export function LeftHand() {
         <circle r="3.5" fill="#fff" />
         <path d="M-22-11Q-21-18-13-19" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity=".5" />
       </g>
-      <path d="M-420-66L-262-60Q-250-6-262 50L-420 60Z" fill="#c9443d" stroke="#7d2623" strokeWidth="3" />
+      <path d={`M${start}-66L-420-66L-262-60Q-250-6-262 50L-420 60L${start} 60Z`} fill="#c9443d" stroke="#7d2623" strokeWidth="3" />
       <path d="M-270-64Q-244-66-244-58Q-236-4-244 48Q-246 56-270 54Q-260-6-270-64Z" fill="#fffaf0" stroke="#7d2623" strokeWidth="3" />
     </g>
   )
@@ -49,13 +51,34 @@ export function Petting({ label = 'Good boy, Archie!', hat = false, children }: 
       <g transform="translate(-14 -224) rotate(12)">
         <LeftHand />
       </g>
-      <g fill="#e2574f">
-        {[[120, -210, 1], [150, -150, 0.7], [104, -262, 0.6]].map(([x, y, s], i) => (
-          <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
-            <path className="heart" style={{ animationDelay: `${i * 0.6}s` }} d="M0 14C-30-6-16-26 0-12C16-26 30-6 0 14Z" />
-          </g>
-        ))}
-      </g>
+      <Hearts />
     </svg>
+  )
+}
+
+function Hearts() {
+  return (
+    <g fill="#e2574f">
+      {[[120, -210, 1], [150, -150, 0.7], [104, -262, 0.6]].map(([x, y, s], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
+          <path className="heart" style={{ animationDelay: `${i * 0.6}s` }} d="M0 14C-30-6-16-26 0-12C16-26 30-6 0 14Z" />
+        </g>
+      ))}
+    </g>
+  )
+}
+
+/** The same hand for the main screen: it reaches in, strokes for a moment and goes away again. Goes inside `<Archie>`. */
+export function QuickPetting() {
+  return (
+    <g pointerEvents="none">
+      <g transform="translate(-14 -224) rotate(12)">
+        <g className="reach">
+          {/* On a wide screen the arm still has to come from the edge. */}
+          <LeftHand longSleeve />
+        </g>
+      </g>
+      <Hearts />
+    </g>
   )
 }
