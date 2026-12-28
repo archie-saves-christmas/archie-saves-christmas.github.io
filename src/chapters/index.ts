@@ -8,7 +8,7 @@ export interface ChapterProps {
 }
 
 /** Chapters with a challenge, which opens once the chapter is solved. */
-export const CHALLENGES: ChapterId[] = [1, 2]
+export const CHALLENGES: ChapterId[] = [1, 2, 3]
 
 /** Chapters that are finished. A chapter that is not listed here shows a friendly "not ready" page. */
 export const chapterModules: Partial<Record<ChapterId, ComponentType<ChapterProps>>> = {

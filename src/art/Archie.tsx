@@ -180,6 +180,24 @@ const LOOK: Record<ArchiePose, { eyes: Eyes; mouth: Mouth; head: string }> = {
   sleep: { eyes: 'closed', mouth: 'calm', head: 'translate(62 4) rotate(6) scale(.86)' },
 }
 
+/** Archie from behind, running away from us. His feet stand at about y = 112, too. */
+export function ArchieBack({ running = false }: { running?: boolean }) {
+  return (
+    <g className={`archie${running ? ' archie-away' : ''}`}>
+      <g transform="translate(0 -96) scale(.92)">
+        {['', 'scale(-1 1) '].map((flip) => <path key={flip} transform={`${flip}translate(-56 -62) rotate(-16)`} d={EAR} fill={C.tanDark} {...outline} />)}
+        <path d={HEAD} fill={C.tan} {...outline} />
+        <path d="M-40-30Q-34-4-44 20M0-48Q8-16 0 12M40-30Q34-4 44 20" fill="none" stroke={C.tanDark} strokeWidth="5" strokeLinecap="round" />
+      </g>
+      <Leg x={-36} y={64} className="leg-a" back />
+      <Leg x={36} y={64} className="leg-b" back />
+      <path d={SIT_BODY} transform="translate(0 6) scale(1.12 .9)" fill={C.grey} {...outline} />
+      <path d="M-46-24Q-38-4-48 18M46-24Q38-4 48 18M-20 44Q-10 58-20 72M20 44Q10 58 20 72" fill="none" stroke={C.greyDark} strokeWidth="5" strokeLinecap="round" />
+      <Tail x={0} y={26} turn={-4} />
+    </g>
+  )
+}
+
 /** Archie as a group. His feet stand at about y = 112, his middle is x = 0. */
 export function ArchieFigure({ pose = 'sit', hat = false }: { pose?: ArchiePose; hat?: boolean }) {
   const { eyes, mouth, head } = LOOK[pose]

@@ -10,6 +10,7 @@ import { emptySave, loadSave, parseSave, STORAGE_KEY, writeSave } from '../src/l
 import { find, PONDS, slide, STEP, type Cell, type Direction } from '../src/lib/ice'
 import { readIcing } from '../src/lib/icing'
 import { isMended, tangledStart, turnPiece } from '../src/lib/star'
+import { advance, EASY, HARD, JUMP, layCourse, leap, startRun, toLane, type Course, type Level, type Run } from '../src/lib/run'
 import { shuffled } from '../src/lib/shuffle'
 import { readTestTime } from '../src/lib/testClock'
 
@@ -163,6 +164,56 @@ describe('frozen ponds', () => {
       }
     }
     expect(solvable.size).toBe(reached.size)
+  })
+})
+
+describe('way home', () => {
+  /** Runs a course in small steps. The player may do one thing every 200 ms, which leaves time to think. */
+  const play = (course: Course, level: Level, act: (run: Run) => Run) => {
+    let run = startRun()
+    for (let ms = 0; run.way < course.length && ms < 200000; ms += 20) {
+      if (ms % 200 === 0) run = act(run)
+      run = advance(run, course, level, 20)
+    }
+    return run
+  }
+  it('lets a careful player through every hard course without a bump', () => {
+    for (let i = 0; i < 300; i++) {
+      const course = layCourse(HARD)
+      // Work backwards: a lane is good if it is free or snow, and a good lane of the next row is at most one lane away.
+      const good: boolean[][] = []
+      for (let n = course.rows.length - 1; n >= 0; n--) {
+        good[n] = [0, 1, 2].map((lane) => {
+          const thing = course.rows[n].things[lane]
+          return (!thing || thing === 'snow') && (!good[n + 1] || good[n + 1].some((ok, next) => ok && Math.abs(next - lane) <= 1))
+        })
+      }
+      const run = play(course, HARD, (now) => {
+        const row = course.rows[now.next]
+        if (!row) return now
+        const lane = [now.lane, now.lane - 1, now.lane + 1].find((l) => good[now.next][l])!
+        expect(lane).toBeDefined()
+        if (lane !== now.lane) return toLane(now, lane)
+        const wait = ((row.at - now.way) / HARD.topSpeed) * 1000
+        return row.things[lane] === 'snow' && wait < JUMP * 0.55 ? leap(now) : now
+      })
+      expect(run.hits).toBe(0)
+    }
+  })
+  it('stops whoever does nothing in the challenge, but never in the story', () => {
+    for (let i = 0; i < 50; i++) {
+      expect(play(layCourse(HARD), HARD, (now) => now).hits).toBeGreaterThanOrEqual(HARD.bumps)
+      const easy = layCourse(EASY)
+      expect(easy.rows.every((row) => row.things.filter(Boolean).length === 1)).toBe(true)
+      expect(play(easy, EASY, (now) => now).way).toBeGreaterThanOrEqual(easy.length)
+    }
+  })
+  it('jumps over snow and holes, but not over trees', () => {
+    for (const [thing, hits] of [['snow', 0], ['hole', 0], ['tree', 1]] as const) {
+      const course: Course = { rows: [{ at: 3, things: [null, thing, null] }], length: 20 }
+      expect(play(course, HARD, (now) => (now.way === 0 ? leap(now) : now)).hits).toBe(hits)
+      expect(play(course, HARD, (now) => now).hits).toBe(1)
+    }
   })
 })
 

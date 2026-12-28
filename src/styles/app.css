@@ -109,6 +109,12 @@ li:nth-child(7) .card-picture { background: #b52f2b; }
 .stage-ice .scene { width: min(100%, max(240px, calc(100dvh - 300px))); margin: 0 auto; }
 .swipe { touch-action: none; }
 .slider { transition: transform .45s cubic-bezier(.3, .1, .3, 1); }
+.stage-run { background: #cfe4f1; }
+.stage-run .scene { width: min(100%, max(240px, calc(100dvh - 215px))); margin: 0 auto; }
+.pad { display: flex; gap: 10px; width: 100%; }
+.pad button { flex: 1; height: 72px; padding: 0; border: 0; border-radius: 20px; background: var(--night); color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad button:active { background: #35507f; }
+.pad svg { width: 34px; height: 34px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .arrows { display: flex; gap: 6px; }
 .round.dark { background: var(--night); }
 .link { min-height: 40px; padding: 4px 0; border: 0; background: none; color: var(--berry); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

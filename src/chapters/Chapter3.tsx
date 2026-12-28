@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { ArchieHead } from '../art/Archie'
@@ -7,6 +7,7 @@ import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
 import { find, PONDS, slide, type Cell, type Direction } from '../lib/ice'
+import { RunHome } from './RunHome'
 
 const STORY: Beat[] = [
   { place: 'porch', pose: 'sniff', text: 'c3s1' },
@@ -16,16 +17,31 @@ const FOUND: TextKey[] = ['c3one', 'c3two', 'c3three']
 const DIRECTIONS: [Direction, string][] = [['left', 'M15 4L7 12L15 20'], ['up', 'M4 15L12 7L20 15'], ['down', 'M4 9L12 17L20 9'], ['right', 'M9 4L17 12L9 20']]
 const SIZE = 60
 
-export default function Chapter3({ onExit }: ChapterProps) {
+export default function Chapter3({ onExit, challenge }: ChapterProps) {
+  return challenge ? <Challenge onExit={onExit} /> : <Adventure onExit={onExit} />
+}
+
+/** Only the way home, but longer, faster and with piles of snow. */
+function Challenge({ onExit }: ChapterProps) {
+  const { completeChallenge } = useGame()
+  const [solved, setSolved] = useState(false)
+  const done = useCallback(() => { completeChallenge(3); setSolved(true) }, [completeChallenge])
+  if (!solved) return <RunHome hard onDone={done} />
+  return <Success text="x3end" button="back" onExit={onExit} />
+}
+
+function Adventure({ onExit }: ChapterProps) {
   const { save, complete } = useGame()
-  const [step, setStep] = useState<'story' | 'ice' | 'end'>('story')
+  const [step, setStep] = useState<'story' | 'ice' | 'run' | 'end'>('story')
   const [level, setLevel] = useState(() => Math.min(save.chapterProgress[3]?.length ?? 0, PONDS.length - 1))
-  if (step === 'story') return <Story beats={STORY} onDone={() => setStep('ice')} />
+  const allPages = (save.chapterProgress[3]?.length ?? 0) >= PONDS.length
+  const atHome = useCallback(() => { complete(3); setStep('end') }, [complete])
+  if (step === 'story') return <Story beats={STORY} onDone={() => setStep(allPages ? 'run' : 'ice')} />
+  if (step === 'run') return <RunHome onDone={atHome} />
   if (step === 'end') return <Success text="c3end" tease="c3tease" onExit={onExit} />
   const next = () => {
     if (level + 1 < PONDS.length) return setLevel(level + 1)
-    complete(3)
-    setStep('end')
+    setStep('run')
   }
   return <Pond key={level} level={level} onDone={next} />
 }

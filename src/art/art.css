@@ -23,6 +23,9 @@
 .archie-run .leg-a { animation: stride .36s ease-in-out infinite alternate; }
 .archie-run .leg-b { animation: stride .36s ease-in-out infinite alternate-reverse; }
 .archie-run .tail { animation-duration: .36s; }
+.archie-away .leg-a { animation: trot .3s ease-in-out infinite alternate; }
+.archie-away .leg-b { animation: trot .3s ease-in-out infinite alternate-reverse; }
+.archie-away .tail { animation-duration: .4s; }
 .archie-celebrate .whole { animation: hop .6s ease-in-out infinite; }
 .archie-celebrate .tail { animation-duration: .3s; }
 
@@ -52,6 +55,7 @@
 @keyframes hop { 50% { transform: translateY(-16px); } }
 @keyframes lean { 50% { transform: rotate(3deg) translateY(4px); } }
 @keyframes sniff { 50% { transform: translate(3px, 5px); } }
+@keyframes trot { from { transform: translateY(-20px); } to { transform: translateY(6px); } }
 @keyframes stride { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
 @keyframes stroke { 0%, 100% { transform: translate(-16px, -3px) rotate(-2deg); } 50% { transform: translate(20px, 4px) rotate(3deg); } }
 @keyframes reach { 0%, 100% { opacity: 0; transform: translateX(-380px); } 5%, 95% { opacity: 1; } 14%, 84% { transform: none; } }
