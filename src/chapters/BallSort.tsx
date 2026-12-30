@@ -3,6 +3,7 @@ import { useGame } from '../app/game'
 import { ArchieFigure, type ArchiePose } from '../art/Archie'
 import { Tiles } from '../art/Kitchen'
 import { SUGAR } from '../art/Items'
+import { NextButton } from '../components/NextButton'
 import { fillTubes, HEIGHT, isDeadEnd, isFull, isSorted, isStuck, movable, pour, SIMPLE, TRICKY, type Tubes } from '../lib/tubes'
 
 const BALL = 34
@@ -15,10 +16,10 @@ const MARKS = ['', 'M-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0', 'M0-6V6', 'M-5
 /** The famous sorting game. The balls of one colour have to end up in one tube. */
 export function BallSort({ hard = false, onDone }: { hard?: boolean; onDone: () => void }) {
   const { t, play } = useGame()
-  const [history, setHistory] = useState<Tubes[]>(() => [fillTubes(hard ? TRICKY : SIMPLE)])
+  const [start] = useState(() => fillTubes(hard ? TRICKY : SIMPLE))
+  const [tubes, setTubes] = useState(start)
   const [picked, setPicked] = useState<number | null>(null)
   const [landed, setLanded] = useState<{ tube: number; count: number } | null>(null)
-  const tubes = history[history.length - 1]
   const sorted = isSorted(tubes)
   const stuck = isStuck(tubes)
   const [deadEnd, setDeadEnd] = useState<Tubes | null>(null)
@@ -42,7 +43,7 @@ export function BallSort({ hard = false, onDone }: { hard?: boolean; onDone: () 
     const count = movable(tubes, picked, index)
     if (count) {
       const next = pour(tubes, picked, index)
-      setHistory([...history, next])
+      setTubes(next)
       setLanded({ tube: index, count })
       setPicked(null)
       return play(isSorted(next) ? 'success' : isFull(next[index]) ? 'found' : 'tap')
@@ -51,8 +52,8 @@ export function BallSort({ hard = false, onDone }: { hard?: boolean; onDone: () 
     play('tap')
     setPicked(index === picked || !tubes[index].length || isFull(tubes[index]) ? null : index)
   }
-  const back = (steps: Tubes[]) => {
-    setHistory(steps)
+  const again = () => {
+    setTubes(start)
     setPicked(null)
     setLanded(null)
     play('tap')
@@ -85,12 +86,11 @@ export function BallSort({ hard = false, onDone }: { hard?: boolean; onDone: () 
       <div className="panel">
         <div className={sorted ? 'sort-done' : undefined}>
           <p aria-live="polite">{sorted ? t('sorted') : stuck ? t('sortStuck') : !hard && t('c4sort')}</p>
-          {sorted && <button className="button" onClick={onDone}>{t('next')}</button>}
+          {sorted && <NextButton label={t('next')} onClick={onDone} />}
         </div>
         {!sorted && (
           <div className="sort-foot">
-            <button className="link" disabled={history.length < 2} onClick={() => back(history.slice(0, -1))}>{t('undo')}</button>
-            <button className="link" disabled={history.length < 2} onClick={() => back(history.slice(0, 1))}>{t('sortAgain')}</button>
+            <button className="link" disabled={tubes === start} onClick={again}>{t('sortAgain')}</button>
           </div>
         )}
       </div>

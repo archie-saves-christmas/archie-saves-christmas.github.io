@@ -178,6 +178,9 @@ li:nth-child(7) .card-picture { background: #b52f2b; }
 .stage-tiles .scene { max-height: calc(100dvh - 238px); }
 .lane { cursor: pointer; outline: none; touch-action: none; }
 .waiting { animation: twinkle .7s ease-in-out infinite; }
+/* The keys are only shown where there is a mouse, and so a keyboard. */
+.key { display: none; }
+@media (hover: hover) and (pointer: fine) { .key { display: inline; } }
 .chime { transform-box: fill-box; transform-origin: center; opacity: 0; animation: chime .4s ease-out; }
 @keyframes chime { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.4); } }
 .stage-wires { background: #1f2b4d; }

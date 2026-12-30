@@ -10,8 +10,6 @@ export interface SaveData {
   revealedLockedChapters: ChapterId[]
   completedChapters: ChapterId[]
   completedChallenges: ChapterId[]
-  /** Things already found, by chapter number. */
-  chapterProgress: Record<string, string[]>
   settings: { soundEnabled: boolean; language: Language }
 }
 
@@ -22,7 +20,6 @@ export function emptySave(): SaveData {
     revealedLockedChapters: [],
     completedChapters: [],
     completedChallenges: [],
-    chapterProgress: {},
     settings: { soundEnabled: true, language: 'moomin' },
   }
 }
@@ -49,12 +46,6 @@ export function parseSave(raw: string | null): SaveData {
   save.revealedLockedChapters = chapterList(data.revealedLockedChapters)
   save.completedChapters = chapterList(data.completedChapters)
   save.completedChallenges = chapterList(data.completedChallenges)
-  if (isRecord(data.chapterProgress)) {
-    for (const chapter of CHAPTERS) {
-      const found = data.chapterProgress[chapter]
-      if (Array.isArray(found)) save.chapterProgress[chapter] = found.filter((item): item is string => typeof item === 'string')
-    }
-  }
   return save
 }
 

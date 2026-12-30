@@ -57,14 +57,14 @@ describe('storage', () => {
     expect(loadSave().settings).toEqual({ soundEnabled: true, language: 'moomin' })
   })
   it('keeps what was saved', () => {
-    const save = { ...emptySave(), completedChapters: [1 as const], chapterProgress: { 2: ['a'] }, settings: { soundEnabled: false, language: 'ru' as const } }
+    const save = { ...emptySave(), completedChapters: [1 as const], settings: { soundEnabled: false, language: 'ru' as const } }
     writeSave(save)
     expect(loadSave()).toEqual(save)
   })
   it('survives broken or unknown data', () => {
     for (const raw of ['{', 'null', '[]', '"x"', '{"schemaVersion":99}']) expect(parseSave(raw)).toEqual(emptySave())
     const odd = { schemaVersion: 1, campaignYear: 2027, completedChapters: [1, 9, 'x'], revealedLockedChapters: 'no', chapterProgress: { 1: [1, 'paws'] }, settings: { language: 'fr' } }
-    expect(parseSave(JSON.stringify(odd))).toEqual({ ...emptySave(), completedChapters: [1], chapterProgress: { 1: ['paws'] } })
+    expect(parseSave(JSON.stringify(odd))).toEqual({ ...emptySave(), completedChapters: [1] })
   })
   it('reads saves from before the challenges', () => {
     const { completedChallenges: _, ...old } = { ...emptySave(), completedChapters: [1 as const] }

@@ -3,6 +3,7 @@ import { useGame } from '../app/game'
 import { ArchieFigure, type ArchiePose } from '../art/Archie'
 import { Ice, Puck, Stick } from '../art/Rink'
 import { FanScarf } from '../art/Team'
+import { NextButton } from '../components/NextButton'
 import { Spot } from '../components/Spot'
 import type { TextKey } from '../i18n/en'
 import { SHOOTERS, TARGETS } from '../lib/hockey'
@@ -41,7 +42,7 @@ function Rules({ onStart }: { onStart: () => void }) {
       <div className="panel">
         <h2>{t('wTitle')}</h2>
         <ol className="rules">{(['wRule1', 'wRule2', 'wRule3'] as const).map((rule) => <li key={rule}>{t(rule)}</li>)}</ol>
-        <button className="button" onClick={() => { play('whistle'); onStart() }}>{t('hStart')}</button>
+        <NextButton label={t('hStart')} onClick={() => { play('whistle'); onStart() }} />
       </div>
     </main>
   )
@@ -109,7 +110,7 @@ function Shots({ onDone }: { onDone: () => void }) {
       </div>
       <div className="panel">
         <p aria-live="polite">{t(phase === 'over' ? 'wOver' : phase === 'caught' ? CAUGHT[shot] : waiting.text)}</p>
-        {phase === 'over' && <button className="button" onClick={onDone}>{t('next')}</button>}
+        {phase === 'over' && <NextButton label={t('next')} onClick={onDone} />}
       </div>
     </main>
   )

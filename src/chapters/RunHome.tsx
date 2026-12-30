@@ -3,6 +3,7 @@ import { useGame } from '../app/game'
 import { ArchieBack } from '../art/Archie'
 import { Fir } from '../art/Backdrop'
 import { Hearts, PawShape } from '../art/shapes'
+import { NextButton } from '../components/NextButton'
 import { advance, EASY, HARD, JUMP, layCourse, leap, startRun, toLane, type Run, type Thing } from '../lib/run'
 
 // The picture is 400 by 390. Things far away are small and close to the horizon.
@@ -159,7 +160,7 @@ export function RunHome({ hard = false, onDone }: { hard?: boolean; onDone: () =
       <div className="panel">
         {phase === 'ready' && <p>{t(hard ? 'x3' : 'c3run')}</p>}
         {phase === 'lost' && <p aria-live="polite">{t('runLost')}</p>}
-        {phase === 'ready' || phase === 'lost' ? <button className="button" onClick={start}>{t(phase === 'lost' ? 'runAgain' : 'runStart')}</button> : (
+        {phase === 'ready' || phase === 'lost' ? <NextButton label={t(phase === 'lost' ? 'runAgain' : 'runStart')} onClick={start} /> : (
           <div className="pad">
             <PadButton label={t('left')} path="M15 4L7 12L15 20" onPress={left} />
             {hard && <PadButton label={t('jump')} path="M4 15L12 7L20 15" onPress={jump} />}

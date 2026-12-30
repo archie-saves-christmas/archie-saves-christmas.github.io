@@ -4,6 +4,7 @@ import { useGame } from '../app/game'
 import { ArchieFigure, type ArchiePose } from '../art/Archie'
 import { Fir } from '../art/Backdrop'
 import { PawShape } from '../art/shapes'
+import { NextButton } from '../components/NextButton'
 import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
@@ -44,8 +45,8 @@ function Adventure({ onExit }: ChapterProps) {
 }
 
 function Porch({ onDone }: { onDone: () => void }) {
-  const { t, play, save, addProgress } = useGame()
-  const found = CLUES.filter((clue) => save.chapterProgress[1]?.includes(clue))
+  const { t, play } = useGame()
+  const [found, setFound] = useState<Clue[]>([])
   const [text, setText] = useState<TextKey>('c1find')
   const [pose, setPose] = useState<ArchiePose>('sit')
   const all = found.length === CLUES.length
@@ -55,7 +56,7 @@ function Porch({ onDone }: { onDone: () => void }) {
     setText(`c1${thing}`)
     setPose(clue ? 'discover' : 'curious')
     play(clue ? 'found' : 'silly')
-    if (clue) addProgress(1, clue)
+    if (clue && !found.includes(clue)) setFound([...found, clue])
   }
   const spot = (thing: Thing, x: number, y: number, r?: number) => ({ x, y, r, label: t('look', { n: THINGS.indexOf(thing) + 1 }), onPick: () => pick(thing) })
   const has = (clue: Clue) => found.includes(clue)
@@ -118,7 +119,7 @@ function Porch({ onDone }: { onDone: () => void }) {
         <p aria-live="polite">{t(text)}</p>
         <div className="panel-foot">
           <span className="count">{t('found', { n: found.length, total: CLUES.length })}</span>
-          {all && <button className="button" onClick={onDone}>{t('next')}</button>}
+          {all && <NextButton label={t('next')} onClick={onDone} />}
         </div>
       </div>
     </main>
@@ -167,7 +168,7 @@ function TornLetter({ small = false, onDone }: { small?: boolean; onDone: () => 
       </div>
       <div className="panel">
         <p aria-live="polite">{t(solved ? 'c1solved' : small ? 'x1' : 'c1puzzle')}</p>
-        {solved && <button className="button" onClick={onDone}>{t('next')}</button>}
+        {solved && <NextButton label={t('next')} onClick={onDone} />}
       </div>
     </main>
   )

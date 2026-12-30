@@ -3,10 +3,13 @@ import { useGame } from '../app/game'
 import { ArchieFigure, type ArchiePose } from '../art/Archie'
 import { ITEMS } from '../art/Items'
 import { Hearts } from '../art/shapes'
+import { NextButton } from '../components/NextButton'
 import { advanceSong, FAST, isOver, layOut, LEAD, SLOW, startSong, tapLane } from '../lib/song'
 
 // The picture is 400 by 430. A tile has to be tapped when its lower edge reaches the bells.
 const LINE = 296
+// The keys by their place on the keyboard, so that they work with every layout. The numbers work, too.
+const KEYS = ['D', 'F', 'J', 'K']
 const COLOURS = ['#c9342f', '#e09a1f', '#2f8a68', '#3f74b8']
 
 /** Jingle Bells on falling tiles. The slow song waits for every note; in the fast one three misses end it. */
@@ -64,8 +67,9 @@ export function MusicTiles({ hard = false, onDone }: { hard?: boolean; onDone: (
   })
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!/^[1-4]$/.test(event.key) || event.repeat || document.querySelector('dialog[open]')) return
-      keys.current(Number(event.key) - 1)
+      const lane = KEYS.findIndex((key, i) => [`Key${key}`, `Digit${i + 1}`, `Numpad${i + 1}`].includes(event.code))
+      if (lane < 0 || event.repeat || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return
+      keys.current(lane)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -105,6 +109,11 @@ export function MusicTiles({ hard = false, onDone }: { hard?: boolean; onDone: (
             </g>
           ))}
           <g transform="translate(200 402) scale(.24)"><ArchieFigure pose={pose} hat /></g>
+          {Array.from({ length: level.lanes }, (_, i) => (
+            <g key={i} className="key" transform={`translate(${(i + 0.5) * width + (i < level.lanes / 2 ? -30 : 30)} ${LINE + 38})`}>
+              <rect x="-14" y="-14" width="28" height="28" rx="7" fill="#fff" stroke="#4b2f1f" strokeWidth="2.5" /><text y="7" textAnchor="middle" fontSize="19" fontWeight="800" fill="#4b2f1f">{KEYS[i]}</text>
+            </g>
+          ))}
           <rect width="400" height="34" fill="#22335c" />
           <rect x="20" y="12" width={hard ? 250 : 360} height="10" rx="5" fill="#101a36" />
           <rect x="20" y="12" width={(hard ? 250 : 360) * Math.min(1, Math.max(0, (song.time + LEAD) / (end + LEAD)))} height="10" rx="5" fill="#f6c344" />
@@ -114,8 +123,8 @@ export function MusicTiles({ hard = false, onDone }: { hard?: boolean; onDone: (
       </div>
       <div className="panel">
         <p aria-live="polite">{t(phase === 'lost' ? 'songLost' : phase === 'done' ? 'songDone' : hard ? 'songFast' : 'c5tiles')}</p>
-        {(phase === 'ready' || phase === 'lost') && <button className="button" onClick={start}>{t(phase === 'lost' ? 'runAgain' : 'songStart')}</button>}
-        {phase === 'done' && <button className="button" onClick={onDone}>{t('next')}</button>}
+        {(phase === 'ready' || phase === 'lost') && <NextButton focus label={t(phase === 'lost' ? 'runAgain' : 'songStart')} onClick={start} />}
+        {phase === 'done' && <NextButton focus label={t('next')} onClick={onDone} />}
       </div>
     </main>
   )

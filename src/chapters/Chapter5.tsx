@@ -3,6 +3,7 @@ import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { ArchieFigure } from '../art/Archie'
 import { ITEMS } from '../art/Items'
+import { NextButton } from '../components/NextButton'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
@@ -107,13 +108,6 @@ function Bells({ onDone }: { onDone: () => void }) {
       demonstrate(round + 1, 700)
     }, 2000)
   }
-  const skip = () => {
-    quiet()
-    setLit(null)
-    setDone(true)
-    setText('c5skipped')
-    play('silly')
-  }
 
   return (
     <main className="chapter">
@@ -143,10 +137,9 @@ function Bells({ onDone }: { onDone: () => void }) {
       </div>
       <div className="panel">
         <p aria-live="polite">{t(text)}</p>
-        {done ? <button className="button" onClick={onDone}>{t('next')}</button> : (
+        {done ? <NextButton label={t('next')} onClick={onDone} /> : (
           <div className="panel-foot">
             <button className="link" onClick={() => demonstrate(round, 300)} disabled={listening}>{t('c5again')}</button>
-            <button className="link" onClick={skip}>{t('c5skip')}</button>
           </div>
         )}
       </div>

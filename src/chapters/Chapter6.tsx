@@ -4,6 +4,7 @@ import { useGame } from '../app/game'
 import { Gingerbread, ItemPicture } from '../art/Items'
 import { RoomBasket, RoomTable, RoomTree, RoomWall, type Placed } from '../art/Room'
 import { Lights } from '../components/Lights'
+import { NextButton } from '../components/NextButton'
 import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
@@ -45,20 +46,20 @@ function Adventure({ onExit }: ChapterProps) {
 }
 
 function Sorting({ onDone }: { onDone: () => void }) {
-  const { t, play, save, addProgress } = useGame()
+  const { t, play } = useGame()
   const [text, setText] = useState<TextKey>('c6play')
-  const has = (item: Placed) => Boolean(save.chapterProgress[6]?.includes(item))
-  const current = THINGS.find(([item]) => !has(item))
-  const placed = THINGS.filter(([item]) => has(item)).length
+  const [placed, setPlaced] = useState(0)
+  const has = (item: Placed) => THINGS.slice(0, placed).some(([thing]) => thing === item)
+  const current = THINGS[placed] as (typeof THINGS)[number] | undefined
 
   const put = (home: Home) => {
     if (!current) return
-    const [item, right] = current
+    const [, right] = current
     if (home !== right) {
       play('silly')
       return setText(REFUSAL[home])
     }
-    addProgress(6, item)
+    setPlaced(placed + 1)
     const last = placed + 1 === THINGS.length
     play(last ? 'success' : 'found')
     setText(last ? 'c6solved' : 'c6yes')
@@ -84,7 +85,7 @@ function Sorting({ onDone }: { onDone: () => void }) {
         <p aria-live="polite">{t(text)}</p>
         <div className="panel-foot">
           <span className="count">{placed} / {THINGS.length}</span>
-          {!current && <button className="button" onClick={onDone}>{t('next')}</button>}
+          {!current && <NextButton label={t('next')} onClick={onDone} />}
         </div>
       </div>
     </main>

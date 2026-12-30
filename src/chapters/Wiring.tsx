@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { useGame } from '../app/game'
 import { ArchieFigure } from '../art/Archie'
+import { NextButton } from '../components/NextButton'
 import { isLamp, isLit, LARGE, makeCircuit, powered, SIDES, SMALL, turnTile } from '../lib/circuit'
 
 const TOP = 112
@@ -73,7 +74,7 @@ export function Wiring({ hard = false, onDone }: { hard?: boolean; onDone: () =>
       </div>
       <div className="panel">
         <p aria-live="polite">{t(done ? 'wiresDone' : hard ? 'wiresHard' : 'c6wires')}</p>
-        {done && <button className="button" onClick={onDone}>{t('next')}</button>}
+        {done && <NextButton label={t('next')} onClick={onDone} />}
       </div>
     </main>
   )

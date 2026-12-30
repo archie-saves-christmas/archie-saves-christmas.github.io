@@ -14,6 +14,8 @@ A small Christmas adventure for one player: seven chapters, one for each day fro
 - `?now=2027-01-03` pretends it is that day (UTC). With a time: `?now=2027-01-02T23:59:50`.
   Progress made this way is stored apart from the real progress.
 - `?reset` forgets progress and settings.
+
+Only solved days and challenges are saved. A day that was left halfway starts from its beginning.
 - `VITE_PREVIEW_NOW=2027-01-07 npm run build` bakes a date into a build. Never publish that one.
 
 ## Where things are
@@ -37,7 +39,7 @@ The sugar balls of chapter 4 (`src/chapters/BallSort.tsx`, rules and sizes in `s
 
 After the ponds of chapter 3 Archie runs home (`src/chapters/RunHome.tsx`, rules, speed and length in `src/lib/run.ts`). The easy run of the story cannot be lost; in the challenge the third bump ends it. `npm test` checks that every course has a way through.
 
-After the bells of chapter 5 comes Jingle Bells on falling tiles (`src/chapters/MusicTiles.tsx`, song and speed in `src/lib/song.ts`). In the story the song waits for every note; in the challenge it is longer, gets faster, and the third miss ends it. The keys 1 to 4 work too.
+After the bells of chapter 5 comes Jingle Bells on falling tiles (`src/chapters/MusicTiles.tsx`, song and speed in `src/lib/song.ts`). In the story the song waits for every note; in the challenge it is longer, gets faster, and the third miss ends it. The keys D, F, J and K (or 1 to 4) work too; computers show them on the bells.
 
 In chapter 6 the lights need power (`src/chapters/Wiring.tsx`, rules in `src/lib/circuit.ts`): turn the wires until every lamp is connected to the socket. The wires grow from the socket and are turned at random afterwards, so there is always a way. A lamp shines as long as it has power, and the puzzle is solved when all of them do. The challenge has more wires.
 

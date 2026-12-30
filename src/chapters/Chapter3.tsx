@@ -3,6 +3,7 @@ import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
 import { ArchieHead } from '../art/Archie'
 import { Fir } from '../art/Backdrop'
+import { NextButton } from '../components/NextButton'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
@@ -31,12 +32,11 @@ function Challenge({ onExit }: ChapterProps) {
 }
 
 function Adventure({ onExit }: ChapterProps) {
-  const { save, complete } = useGame()
+  const { complete } = useGame()
   const [step, setStep] = useState<'story' | 'ice' | 'run' | 'end'>('story')
-  const [level, setLevel] = useState(() => Math.min(save.chapterProgress[3]?.length ?? 0, PONDS.length - 1))
-  const allPages = (save.chapterProgress[3]?.length ?? 0) >= PONDS.length
+  const [level, setLevel] = useState(0)
   const atHome = useCallback(() => { complete(3); setStep('end') }, [complete])
-  if (step === 'story') return <Story beats={STORY} onDone={() => setStep(allPages ? 'run' : 'ice')} />
+  if (step === 'story') return <Story beats={STORY} onDone={() => setStep('ice')} />
   if (step === 'run') return <RunHome onDone={atHome} />
   if (step === 'end') return <Success text="c3end" tease="c3tease" onExit={onExit} />
   const next = () => {
@@ -47,7 +47,7 @@ function Adventure({ onExit }: ChapterProps) {
 }
 
 function Pond({ level, onDone }: { level: number; onDone: () => void }) {
-  const { t, play, addProgress } = useGame()
+  const { t, play } = useGame()
   const pond = PONDS[level]
   const start = find(pond, 'A')
   const page = find(pond, 'P')
@@ -65,7 +65,6 @@ function Pond({ level, onDone }: { level: number; onDone: () => void }) {
       setFound(true)
       setText(FOUND[level])
       play('found')
-      addProgress(3, String(level))
       return
     }
     const stuck = result.end[0] === archie[0] && result.end[1] === archie[1]
@@ -125,7 +124,7 @@ function Pond({ level, onDone }: { level: number; onDone: () => void }) {
         <p aria-live="polite">{t(text)}</p>
         <div className="panel-foot">
           <span className="count">{t('found', { n: level + (found ? 1 : 0), total: PONDS.length })}</span>
-          {found ? <button className="button" onClick={onDone}>{t('next')}</button> : (
+          {found ? <NextButton label={t('next')} onClick={onDone} /> : (
             <span className="arrows">
               {DIRECTIONS.map(([direction, path]) => (
                 <button key={direction} className="round dark" aria-label={t(direction)} onClick={() => go(direction)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg></button>

@@ -1,8 +1,10 @@
 import { useRef, useState, type PointerEvent } from 'react'
 import type { ChapterProps } from '.'
 import { useGame } from '../app/game'
+import { ArchieFigure } from '../art/Archie'
 import { Fir } from '../art/Backdrop'
 import { STAR_PATH, STAR_PIECE } from '../art/shapes'
+import { NextButton } from '../components/NextButton'
 import { Spot } from '../components/Spot'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
@@ -44,10 +46,10 @@ function Adventure({ onExit }: ChapterProps) {
 }
 
 function DarkForest({ onDone }: { onDone: () => void }) {
-  const { t, play, save, addProgress } = useGame()
+  const { t, play } = useGame()
   const svg = useRef<SVGSVGElement>(null)
-  const found = PIECES.filter((p) => save.chapterProgress[2]?.includes(p.id))
-  const missing = PIECES.filter((p) => !found.includes(p))
+  const [found, setFound] = useState<string[]>([])
+  const missing = PIECES.filter((p) => !found.includes(p.id))
   const [light, setLight] = useState({ x: 200, y: 330 })
   const [text, setText] = useState<TextKey | null>('c2find')
 
@@ -62,7 +64,7 @@ function DarkForest({ onDone }: { onDone: () => void }) {
   }
   const pickPiece = (id: string) => {
     play('found')
-    addProgress(2, id)
+    setFound([...found, id])
     setText('c2piece')
   }
   const pickOther = (key: TextKey) => {
@@ -116,7 +118,7 @@ function DarkForest({ onDone }: { onDone: () => void }) {
         <p>{t(text ?? nose)}</p>
         <div className="panel-foot">
           <span className="count" aria-live="polite">{t('found', { n: found.length, total: PIECES.length })}</span>
-          {missing.length === 0 && <button className="button" onClick={onDone}>{t('next')}</button>}
+          {missing.length === 0 && <NextButton label={t('next')} onClick={onDone} />}
         </div>
       </div>
     </main>
@@ -126,17 +128,19 @@ function DarkForest({ onDone }: { onDone: () => void }) {
 function MendStar({ tangled = false, onDone }: { tangled?: boolean; onDone: () => void }) {
   const { t, play } = useGame()
   const [turns, setTurns] = useState(() => (tangled ? tangledStart() : [1, 3, 2, 1, 2]))
+  const [tapped, setTapped] = useState(0)
   const solved = isMended(turns)
   const turn = (index: number) => {
     if (solved) return
     const next = turnPiece(turns, index, tangled)
     setTurns(next)
+    setTapped(tapped + 1)
     play(isMended(next) ? 'success' : 'tap')
   }
   return (
     <main className="chapter">
       <div className="stage stage-night">
-        <svg viewBox="-150 -150 300 300" className={`scene mend${solved ? ' solved' : ''}`}>
+        <svg viewBox="-150 -150 300 336" className={`scene mend${solved ? ' solved' : ''}`}>
           <radialGradient id="glow"><stop offset=".45" stopColor="#ffd96b" stopOpacity=".75" /><stop offset="1" stopColor="#ffd96b" stopOpacity="0" /></radialGradient>
           <circle className="glow" r="150" fill="url(#glow)" />
           <path d={STAR_PATH} transform="scale(1.25)" fill="none" stroke="#8fa6cf" strokeWidth="2" strokeDasharray="5 6" />
@@ -147,11 +151,14 @@ function MendStar({ tangled = false, onDone }: { tangled?: boolean; onDone: () =
               <path className="star-piece" d={STAR_PIECE} style={{ transform: `translateY(-52px) rotate(${value * 90}deg) translateY(52px)` }} fill="#f6c344" {...line} />
             </g>
           ))}
+          <path d="M-400 158Q-200 146 0 158T400 156V400H-400Z" fill="#dbe8f5" pointerEvents="none" />
+          {/* Archie watches. In the challenge he turns round with every piece. */}
+          <g transform={`translate(0 148) scale(${tangled && tapped % 2 ? -0.22 : 0.22} .22)`} pointerEvents="none"><ArchieFigure pose={solved ? 'petted' : 'curious'} /></g>
         </svg>
       </div>
       <div className="panel">
         <p aria-live="polite">{t(solved ? 'c2solved' : tangled ? 'x2' : 'c2puzzle')}</p>
-        {solved && <button className="button" onClick={onDone}>{t('next')}</button>}
+        {solved && <NextButton label={t('next')} onClick={onDone} />}
       </div>
     </main>
   )

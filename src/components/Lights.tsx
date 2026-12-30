@@ -3,6 +3,7 @@ import { ArchieFigure } from '../art/Archie'
 import { RoomTable, RoomTree, RoomWall } from '../art/Room'
 import { STAR_PATH } from '../art/shapes'
 import { FanScarf } from '../art/Team'
+import { NextButton } from './NextButton'
 
 /** The room at night with every light on: the reward in chapter 6 and, with `party`, the celebration after the match in chapter 7. */
 export function Lights({ party = false, onDone }: { party?: boolean; onDone: () => void }) {
@@ -34,7 +35,7 @@ export function Lights({ party = false, onDone }: { party?: boolean; onDone: () 
       </div>
       <div className="panel">
         <p>{t(party ? 'c7lit' : 'c6lit')}</p>
-        <button className="button" onClick={onDone}>{t('next')}</button>
+        <NextButton label={t('next')} onClick={onDone} />
       </div>
     </main>
   )

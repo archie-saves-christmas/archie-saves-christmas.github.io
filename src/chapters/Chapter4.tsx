@@ -4,6 +4,7 @@ import { useGame } from '../app/game'
 import { ArchieFigure } from '../art/Archie'
 import { Gingerbread, ItemPicture } from '../art/Items'
 import { Tiles } from '../art/Kitchen'
+import { NextButton } from '../components/NextButton'
 import { Story, type Beat } from '../components/Story'
 import { Success } from '../components/Success'
 import type { TextKey } from '../i18n/en'
@@ -100,7 +101,7 @@ function Dough({ onDone }: { onDone: () => void }) {
       </div>
       <div className="panel">
         <p aria-live="polite">{t(text)}</p>
-        {ready && <button className="button" onClick={onDone}>{t('next')}</button>}
+        {ready && <NextButton label={t('next')} onClick={onDone} />}
       </div>
     </main>
   )
@@ -119,7 +120,7 @@ function Cake({ onDone }: { onDone: () => void }) {
       </div>
       <div className="panel">
         <p>{t('c4cake')}</p>
-        <button className="button" onClick={onDone}>{t('next')}</button>
+        <NextButton label={t('next')} onClick={onDone} />
       </div>
     </main>
   )

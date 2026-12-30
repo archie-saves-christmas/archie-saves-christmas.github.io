@@ -3,6 +3,7 @@ import { useGame } from '../app/game'
 import type { ArchiePose } from '../art/Archie'
 import { Scene, type Place } from '../art/Backdrop'
 import type { TextKey } from '../i18n/en'
+import { NextButton } from './NextButton'
 
 export interface Beat {
   place: Place
@@ -27,7 +28,7 @@ export function Story({ beats, onDone }: { beats: Beat[]; onDone: () => void }) 
         <p aria-live="polite">{t(beat.text)}</p>
         <div className="panel-foot">
           <span className="dots" aria-hidden="true">{beats.map((b, i) => <i key={b.text} className={i === index ? 'on' : ''} />)}</span>
-          <button className="button" onClick={next}>{t('next')}</button>
+          <NextButton label={t('next')} onClick={next} page={index} />
         </div>
       </div>
     </main>

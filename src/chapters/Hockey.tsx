@@ -4,6 +4,7 @@ import { ArchieFigure, type ArchiePose } from '../art/Archie'
 import { Petting } from '../art/Petting'
 import { Ice, Puck, Stick } from '../art/Rink'
 import { Falcon, FanScarf, KhimikGoalie, KhimikJersey, KhimikShooter, NorilskJersey, RubinJersey, SokolGoalie, SokolJersey } from '../art/Team'
+import { NextButton } from '../components/NextButton'
 import { Score } from '../components/Score'
 import { Spot } from '../components/Spot'
 import type { TextKey } from '../i18n/en'
@@ -38,7 +39,7 @@ function PickTeam({ onPicked }: { onPicked: () => void }) {
   if (team === 2 && !stroked) return (
     <main className="chapter">
       <div className="stage stage-warm"><Petting label={t('hPetLabel')}><Falcon /></Petting></div>
-      <div className="panel"><p aria-live="polite">{t('hPet')}</p><button className="button" onClick={() => setStroked(true)}>{t('next')}</button></div>
+      <div className="panel"><p aria-live="polite">{t('hPet')}</p><NextButton label={t('next')} onClick={() => setStroked(true)} /></div>
     </main>
   )
   if (team === 2) return (
@@ -50,7 +51,7 @@ function PickTeam({ onPicked }: { onPicked: () => void }) {
           <g fontSize="30" fontWeight="800" textAnchor="middle" fill="#fff8e8" fontFamily="var(--display)"><text x="100" y="256">{t('hSokol')}</text><text x="200" y="152">–</text><text x="300" y="256">{t('hKhimik')}</text></g>
         </svg>
       </div>
-      <div className="panel"><p aria-live="polite">{t('hDraw')}</p><button className="button" onClick={() => { play('whistle'); onPicked() }}>{t('hStart')}</button></div>
+      <div className="panel"><p aria-live="polite">{t('hDraw')}</p><NextButton label={t('hStart')} onClick={() => { play('whistle'); onPicked() }} /></div>
     </main>
   )
   return (
@@ -198,8 +199,8 @@ function Match({ onWon }: { onWon: () => void }) {
       </div>
       <div className="panel">
         <p aria-live="polite">{t(text)} {after}</p>
-        {won === 'sokol' && <button className="button" onClick={onWon}>{t('next')}</button>}
-        {won === 'khimik' && <button className="button" onClick={again}>{t('hAgain')}</button>}
+        {won === 'sokol' && <NextButton label={t('next')} onClick={onWon} />}
+        {won === 'khimik' && <NextButton label={t('hAgain')} onClick={again} />}
       </div>
     </main>
   )
